@@ -1,0 +1,3037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>燃动训练 - 专属健身计划</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF6B35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="燃动训练">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --orange: #FF6B35;
+    --orange-light: #FF8C5A;
+    --orange-bg: #FFF3EE;
+    --purple: #7C3AED;
+    --purple-light: #A78BFA;
+    --purple-bg: #F5F3FF;
+    --green: #10B981;
+    --green-bg: #ECFDF5;
+    --pink: #EC4899;
+    --pink-bg: #FDF2F8;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-400: #9CA3AF;
+    --gray-600: #4B5563;
+    --gray-800: #1F2937;
+    --text-primary: #111827;
+    --text-secondary: #6B7280;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+  }
+  html, body { height: 100%; background: #F5F5F5; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif; }
+  
+  /* App container */
+  .app { max-width: 430px; margin: 0 auto; height: 100vh; display: flex; flex-direction: column; background: #fff; position: relative; overflow: hidden; }
+  /* 安装到主屏幕后全宽显示 */
+  @media (display-mode: standalone) {
+    .app { max-width: 100%; }
+  }
+  
+  /* Pages */
+  .page { flex: 1; overflow-y: auto; display: none; padding-bottom: 80px; }
+  .page.active { display: block; }
+  
+  /* Status bar */
+  .status-bar { height: 44px; background: var(--orange); display: flex; align-items: flex-end; padding: 0 16px 8px; }
+  .status-bar span { color: rgba(255,255,255,0.9); font-size: 12px; font-weight: 500; }
+  
+  /* Page headers */
+  .page-header { background: var(--orange); padding: 16px 20px 24px; color: #fff; }
+  .page-header.purple { background: var(--purple); }
+  .page-header.green { background: var(--green); }
+  .page-header.pink { background: var(--pink); }
+  .page-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .page-header p { font-size: 13px; opacity: 0.85; }
+  
+  /* Rounded pull-down card */
+  .content-area { background: #F5F5F5; border-radius: 20px 20px 0 0; margin-top: -16px; padding: 20px 16px; min-height: calc(100vh - 140px); }
+  
+  /* Cards */
+  .card { background: #fff; border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .card-title .dot { width: 4px; height: 16px; border-radius: 2px; background: var(--orange); }
+  .card-title .dot.purple { background: var(--purple); }
+  .card-title .dot.green { background: var(--green); }
+  .card-title .dot.pink { background: var(--pink); }
+  
+  /* Bottom nav */
+  .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: 68px; background: #fff; border-top: 1px solid var(--gray-200); display: flex; align-items: stretch; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; transition: all 0.15s; padding-top: 6px; }
+  .nav-item .nav-icon { font-size: 22px; transition: transform 0.15s; }
+  .nav-item .nav-label { font-size: 10px; color: var(--gray-400); font-weight: 500; }
+  .nav-item.active .nav-label { color: var(--orange); font-weight: 600; }
+  .nav-item.active .nav-icon { transform: scale(1.1); }
+  
+  /* ====== HOME PAGE ====== */
+  .greeting-card { background: linear-gradient(135deg, #FF6B35 0%, #FF4500 100%); border-radius: var(--radius-xl); padding: 20px; color: #fff; margin-bottom: 16px; position: relative; overflow: hidden; }
+  .greeting-card::after { content: ''; position: absolute; right: -20px; top: -20px; width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.1); }
+  .greeting-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .greeting-card p { font-size: 12px; opacity: 0.85; margin-bottom: 16px; }
+  .greeting-stats { display: flex; gap: 12px; }
+  .greeting-stat { background: rgba(255,255,255,0.2); border-radius: var(--radius-sm); padding: 8px 12px; flex: 1; text-align: center; }
+  .greeting-stat .stat-val { font-size: 20px; font-weight: 700; }
+  .greeting-stat .stat-label { font-size: 10px; opacity: 0.85; margin-top: 1px; }
+  
+  .week-progress { display: flex; gap: 8px; margin-bottom: 4px; }
+  .week-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .week-day .day-circle { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--gray-200); display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.2s; cursor: pointer; }
+  .week-day .day-circle.done { background: var(--orange); border-color: var(--orange); }
+  .week-day .day-circle.today { border-color: var(--orange); background: var(--orange-bg); }
+  .week-day .day-label { font-size: 10px; color: var(--text-secondary); }
+  
+  .today-plan { display: flex; flex-direction: column; gap: 10px; }
+  .exercise-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--gray-50); border-radius: var(--radius-sm); cursor: pointer; }
+  .exercise-item:active { background: var(--gray-100); }
+  .exercise-icon { width: 40px; height: 40px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .exercise-icon.orange { background: var(--orange-bg); }
+  .exercise-icon.purple { background: var(--purple-bg); }
+  .exercise-icon.green { background: var(--green-bg); }
+  .exercise-info { flex: 1; }
+  .exercise-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .exercise-detail { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .exercise-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .badge-orange { background: var(--orange-bg); color: var(--orange); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple); }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  
+  /* ====== PLAN PAGE ====== */
+  .plan-tab { display: flex; background: var(--gray-100); border-radius: var(--radius-md); padding: 3px; margin-bottom: 16px; }
+  .plan-tab-item { flex: 1; text-align: center; padding: 8px 0; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; }
+  .plan-tab-item.active { background: #fff; color: var(--purple); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  
+  .day-plan { display: none; }
+  .day-plan.active { display: block; }
+  
+  .day-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #fff; border-radius: var(--radius-lg); margin-bottom: 12px; }
+  .day-badge { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .day-info h3 { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .day-info p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .day-goal-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .goal-tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  
+  .exercise-card { background: #fff; border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+  .exercise-card:active { transform: scale(0.99); }
+  .exercise-card-top { display: flex; align-items: flex-start; gap: 12px; }
+  .ex-num { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; margin-top: 1px; }
+  .ex-num.orange { background: var(--orange); }
+  .ex-num.purple { background: var(--purple); }
+  .ex-num.green { background: var(--green); }
+  .ex-main { flex: 1; }
+  .ex-main h4 { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .ex-main .ex-target { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .ex-sets { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .set-chip { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .set-chip.orange { background: var(--orange-bg); color: var(--orange); }
+  .set-chip.purple { background: var(--purple-bg); color: var(--purple); }
+  .set-chip.green { background: var(--green-bg); color: var(--green); }
+  .ex-tips { font-size: 11px; color: var(--text-secondary); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--gray-100); line-height: 1.6; }
+  
+  /* ====== RECORD PAGE ====== */
+  .record-date-selector { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .date-nav-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--gray-100); border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .date-display { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  
+  .log-exercise { background: #fff; border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 10px; }
+  .log-ex-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .log-ex-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .add-set-btn { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: var(--orange-bg); color: var(--orange); border: none; font-weight: 600; cursor: pointer; }
+  .sets-table { width: 100%; border-collapse: collapse; }
+  .sets-table th { font-size: 11px; color: var(--text-secondary); font-weight: 500; padding: 4px 0; text-align: center; border-bottom: 1px solid var(--gray-100); }
+  .sets-table td { padding: 6px 4px; text-align: center; }
+  .sets-table input { width: 60px; text-align: center; border: 1px solid var(--gray-200); border-radius: 6px; padding: 4px; font-size: 13px; color: var(--text-primary); background: var(--gray-50); }
+  .sets-table input:focus { outline: none; border-color: var(--orange); background: #fff; }
+  
+  .save-btn { width: 100%; padding: 14px; background: var(--green); color: #fff; border: none; border-radius: var(--radius-md); font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; transition: all 0.2s; }
+  .save-btn:active { transform: scale(0.98); background: #0D9668; }
+  
+  .record-history { background: #fff; border-radius: var(--radius-md); padding: 14px 16px; }
+  .history-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--gray-100); }
+  .history-item:last-child { border-bottom: none; }
+  .history-date { font-size: 12px; color: var(--text-secondary); }
+  .history-summary { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .history-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--green-bg); color: var(--green); font-weight: 600; }
+  
+  /* ====== PROFILE PAGE ====== */
+  .profile-card { background: linear-gradient(135deg, #EC4899 0%, #A855F7 100%); border-radius: var(--radius-xl); padding: 20px; color: #fff; margin-bottom: 16px; }
+  .profile-avatar { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 12px; }
+  .profile-name { font-size: 18px; font-weight: 700; }
+  .profile-stats-row { display: flex; gap: 12px; margin-top: 16px; }
+  .profile-stat { background: rgba(255,255,255,0.2); border-radius: var(--radius-sm); padding: 8px 12px; flex: 1; text-align: center; }
+  .profile-stat .val { font-size: 18px; font-weight: 700; }
+  .profile-stat .lbl { font-size: 10px; opacity: 0.85; }
+  
+  .data-input-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .data-input-group { flex: 1; }
+  .data-input-group label { font-size: 11px; color: var(--text-secondary); font-weight: 500; margin-bottom: 4px; display: block; }
+  .data-input-group input { width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); font-size: 14px; color: var(--text-primary); background: var(--gray-50); }
+  .data-input-group input:focus { outline: none; border-color: var(--pink); background: #fff; }
+  
+  .log-btn { width: 100%; padding: 12px; background: var(--pink); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .log-btn:active { transform: scale(0.98); }
+  
+  .weight-chart { height: 100px; position: relative; margin-top: 8px; }
+  .chart-canvas { width: 100%; height: 100%; }
+  
+  .achievement-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .achievement { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; background: var(--gray-50); border-radius: var(--radius-sm); }
+  .achievement .ach-icon { font-size: 24px; }
+  .achievement .ach-name { font-size: 10px; color: var(--text-secondary); text-align: center; font-weight: 500; }
+  .achievement .ach-val { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+  .achievement.earned { background: var(--orange-bg); }
+  .achievement.earned .ach-name { color: var(--orange); }
+  
+  .photo-upload-area { border: 2px dashed var(--gray-200); border-radius: var(--radius-md); padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s; }
+  .photo-upload-area:active { border-color: var(--pink); background: var(--pink-bg); }
+  .photo-upload-area p { font-size: 13px; color: var(--text-secondary); margin-top: 8px; }
+  
+  /* Workout start modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+  .modal-overlay.show { display: flex; }
+  .modal-content { background: #fff; border-radius: 20px 20px 0 0; width: 100%; max-width: 430px; padding: 24px 20px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); max-height: 80vh; overflow-y: auto; }
+  .modal-handle { width: 40px; height: 4px; background: var(--gray-200); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; }
+  .modal-close { float: right; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--gray-400); margin-top: -4px; }
+
+  /* ====== GUIDE SHEET ====== */
+  .guide-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
+  .guide-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .guide-sheet { background: #fff; border-radius: 24px 24px 0 0; width: 100%; max-width: 430px; max-height: 88vh; overflow-y: auto; animation: slideUp 0.28s cubic-bezier(0.32,0.72,0,1); }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .guide-handle-wrap { padding: 12px 0 0; display: flex; justify-content: center; }
+  .guide-handle { width: 44px; height: 4px; background: var(--gray-200); border-radius: 2px; }
+  .guide-header { padding: 12px 20px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--gray-100); }
+  .guide-header-left h2 { font-size: 17px; font-weight: 700; color: var(--text-primary); }
+  .guide-header-left p { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+  .guide-close { width: 32px; height: 32px; border-radius: 50%; background: var(--gray-100); border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--gray-600); }
+  .guide-body { padding: 16px 20px 32px; }
+  .guide-section { margin-bottom: 20px; }
+  .guide-section-title { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .guide-section-title .sec-icon { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+
+  /* Muscle diagram */
+  .muscle-diagram-wrap { background: var(--gray-50); border-radius: var(--radius-md); padding: 12px; display: flex; gap: 16px; align-items: flex-start; }
+  .muscle-svg-wrap { flex-shrink: 0; }
+  .muscle-legend { flex: 1; }
+  .muscle-legend-item { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12px; color: var(--text-secondary); }
+  .muscle-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .muscle-dot.primary { background: var(--orange); }
+  .muscle-dot.secondary { background: var(--purple-light); }
+  .muscle-dot.stabilizer { background: var(--gray-400); }
+
+  /* Steps */
+  .steps-list { list-style: none; }
+  .step-item { display: flex; gap: 10px; margin-bottom: 10px; }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-num.purple { background: var(--purple); }
+  .step-num.green { background: var(--green); }
+  .step-num.teal { background: #0D9488; }
+  .step-num.amber { background: #D97706; }
+  .step-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .step-text strong { color: var(--text-primary); font-weight: 600; }
+
+  /* Errors */
+  .error-list { background: #FFF5F5; border-radius: var(--radius-md); padding: 12px; }
+  .error-item { display: flex; gap: 8px; margin-bottom: 8px; font-size: 12px; color: #C53030; line-height: 1.6; }
+  .error-item:last-child { margin-bottom: 0; }
+  .error-icon { flex-shrink: 0; font-size: 13px; }
+
+  /* Breath rhythm */
+  .breath-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .breath-chip { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .breath-chip.exhale { background: var(--orange-bg); color: var(--orange); }
+  .breath-chip.inhale { background: var(--purple-bg); color: var(--purple); }
+  .breath-chip.hold { background: var(--green-bg); color: var(--green); }
+
+  /* Video link */
+  .video-link { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--gray-50); border-radius: var(--radius-md); text-decoration: none; cursor: pointer; }
+  .video-link:active { background: var(--gray-100); }
+  .video-icon { width: 40px; height: 40px; border-radius: var(--radius-sm); background: #FB7299; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .video-info p { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .video-info span { font-size: 11px; color: var(--text-secondary); }
+  .video-arrow { margin-left: auto; color: var(--gray-400); font-size: 16px; }
+
+  /* Guide button on exercise card */
+  .guide-btn { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--purple-bg); color: var(--purple); border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+  
+  /* ====== FUNCTIONAL TRAINING PAGE ====== */
+  .page-header.teal { background: #0D9488; }
+  .dot.teal { background: #0D9488; }
+  .card-title .dot.teal { background: #0D9488; }
+  .ex-num.teal { background: #0D9488; }
+  .set-chip.teal { background: #CCFBF1; color: #0F766E; }
+  
+  .func-intro-card { background: linear-gradient(135deg, #0D9488 0%, #0891B2 100%); border-radius: var(--radius-xl); padding: 20px; color: #fff; margin-bottom: 16px; }
+  .func-intro-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .func-intro-card p { font-size: 12px; opacity: 0.85; line-height: 1.6; }
+  
+  .phase-tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .phase-tab { flex-shrink: 0; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; color: var(--text-secondary); background: var(--gray-100); border: none; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+  .phase-tab.active { background: #0D9488; color: #fff; }
+  .phase-tab .phase-num { font-size: 16px; display: block; margin-bottom: 1px; }
+  
+  .phase-content { display: none; }
+  .phase-content.active { display: block; }
+  
+  .func-exercise-card { background: #fff; border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 8px; }
+  .func-ex-top { display: flex; align-items: flex-start; gap: 12px; }
+  .func-ex-icon { width: 44px; height: 44px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; background: #CCFBF1; }
+  .func-ex-main { flex: 1; }
+  .func-ex-main h4 { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .func-ex-main .func-ex-desc { font-size: 11px; color: var(--text-secondary); margin-top: 3px; line-height: 1.5; }
+  .func-ex-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .func-tag { font-size: 10px; padding: 3px 8px; border-radius: 10px; font-weight: 600; background: #CCFBF1; color: #0F766E; }
+  .func-tag.warm { background: #FFF7ED; color: #EA580C; }
+  .func-tag.caution { background: #FEF2F2; color: #DC2626; }
+  
+  .func-guide-btn { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: #CCFBF1; color: #0F766E; border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; margin-top: 8px; }
+  
+  .neck-relief-zone { background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 50%); border-radius: var(--radius-lg); padding: 16px; margin-top: 16px; margin-bottom: 16px; border: 1px solid #FCD34D; }
+  .neck-relief-zone h3 { font-size: 14px; font-weight: 700; color: #92400E; margin-bottom: 6px; }
+  .neck-relief-zone p { font-size: 11px; color: #A16207; margin-bottom: 12px; line-height: 1.5; }
+  
+  .func-guide-svg-box { background: #F0FDFA; border-radius: var(--radius-sm); padding: 10px; display: flex; gap: 12px; align-items: flex-start; }
+  
+  .phase-info-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #F0FDFA; border-radius: var(--radius-md); margin-bottom: 12px; }
+  .phase-info-num { width: 36px; height: 36px; border-radius: 50%; background: #0D9488; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+  .phase-info-text { flex: 1; }
+  .phase-info-text h4 { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+  .phase-info-text p { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* Toast */
+  .toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.75); color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 13px; z-index: 300; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  
+  /* Scroll styles */
+  ::-webkit-scrollbar { display: none; }
+
+  /* Install prompt bar */
+  #install-bar {
+    display: none;
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    width: 90%; max-width: 400px; background: linear-gradient(135deg, #FF6B35, #FF4500);
+    border-radius: var(--radius-md); padding: 12px 16px;
+    color: #fff; z-index: 200; align-items: center; justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(255,107,53,0.4); font-size: 14px; gap: 12px;
+  }
+  #install-bar .install-close {
+    cursor: pointer; font-size: 18px; opacity: 0.7; padding: 0 4px;
+  }
+  #install-bar .install-btn {
+    background: #fff; color: #FF6B35; border: none; padding: 6px 14px;
+    border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="page-home">
+    <div class="page-header">
+      <h1>嗨，宝贝 🔥</h1>
+      <p>今天是美好的训练日，加油！</p>
+    </div>
+    <div class="content-area">
+      
+      <!-- Greeting card -->
+      <div class="greeting-card">
+        <h2>本周训练进度</h2>
+        <p>坚持就是胜利！每一次训练都是对自己的投资</p>
+        <div class="greeting-stats">
+          <div class="greeting-stat">
+            <div class="stat-val" id="week-done">0</div>
+            <div class="stat-label">已完成</div>
+          </div>
+          <div class="greeting-stat">
+            <div class="stat-val">3</div>
+            <div class="stat-label">本周目标</div>
+          </div>
+          <div class="greeting-stat">
+            <div class="stat-val" id="streak-days">0</div>
+            <div class="stat-label">连续天</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Week calendar -->
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>本周打卡</div>
+        <div class="week-progress" id="week-calendar"></div>
+      </div>
+      
+      <!-- Today plan -->
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>今日计划 · <span id="today-day-name" style="color:var(--orange)">臀腿日</span></div>
+        <div class="today-plan" id="today-exercises"></div>
+        <button onclick="startWorkout()" style="width:100%;margin-top:12px;padding:13px;background:var(--orange);color:#fff;border:none;border-radius:var(--radius-md);font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;">
+          开始训练 ▶
+        </button>
+      </div>
+      
+      <!-- Tips -->
+      <div class="card" style="background: var(--purple-bg);">
+        <div class="card-title"><span class="dot purple"></span>今日小贴士</div>
+        <p id="daily-tip" style="font-size:13px;color:var(--text-secondary);line-height:1.7;"></p>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- PLAN PAGE -->
+  <div class="page" id="page-plan">
+    <div class="page-header purple">
+      <h1>训练计划 📋</h1>
+      <p>专属3天分化方案 · 增肌塑形</p>
+    </div>
+    <div class="content-area">
+      
+      <div class="plan-tab">
+        <div class="plan-tab-item active" onclick="switchDay(0)">臀腿日</div>
+        <div class="plan-tab-item" onclick="switchDay(1)">背肩日</div>
+        <div class="plan-tab-item" onclick="switchDay(2)">核心胸日</div>
+      </div>
+      
+      <!-- Day 1: Glutes & Legs -->
+      <div class="day-plan active" id="day-0">
+        <div class="day-header">
+          <div class="day-badge" style="background:var(--orange-bg);">🍑</div>
+          <div class="day-info">
+            <h3>Day 1 · 臀腿日</h3>
+            <p>主攻臀大肌 + 股四头肌 + 腘绳肌</p>
+            <div class="day-goal-tags">
+              <span class="goal-tag" style="background:var(--orange-bg);color:var(--orange);">翘臀</span>
+              <span class="goal-tag" style="background:var(--green-bg);color:var(--green);">塑腿型</span>
+              <span class="goal-tag" style="background:var(--purple-bg);color:var(--purple);">燃脂</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num orange">1</div>
+            <div class="ex-main">
+              <h4>髋关节激活（热身）</h4>
+              <div class="ex-target">主要肌群：臀中肌、髋屈肌</div>
+              <div class="ex-sets">
+                <span class="set-chip orange">侧卧蚌式 15次×2组</span>
+                <span class="set-chip green">弹力带侧步 20步×2</span>
+              </div>
+              <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
+                <button class="guide-btn" onclick="openGuide('hip-warmup')">📖 查看指导</button>
+              </div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 热身很重要！激活臀部神经肌肉连接，防止用大腿代偿。弹力带套在膝盖上方效果更好。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num orange">2</div>
+            <div class="ex-main">
+              <h4>史密斯深蹲 / 自由深蹲</h4>
+              <div class="ex-target">主要肌群：股四头肌、臀大肌</div>
+              <div class="ex-sets">
+                <span class="set-chip orange">4组 × 12次</span>
+                <span class="set-chip green">新手建议20-30kg</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('squat')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 脚尖略朝外45°，蹲到大腿平行地面，膝盖跟脚尖方向一致，不要内扣。想象坐在椅子上的感觉，臀部后坐主导动作。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num orange">3</div>
+            <div class="ex-main">
+              <h4>罗马尼亚硬拉（杠铃/哑铃）</h4>
+              <div class="ex-target">主要肌群：腘绳肌、臀大肌</div>
+              <div class="ex-sets">
+                <span class="set-chip orange">4组 × 10次</span>
+                <span class="set-chip green">建议15-30kg开始</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('rdl')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 背部全程挺直，髋关节主导，杠铃贴腿下滑。感受到腘绳肌拉伸感后再起身，不要弓背！这个动作对翘臀和马甲线都非常有效。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num orange">4</div>
+            <div class="ex-main">
+              <h4>弹力带臀推</h4>
+              <div class="ex-target">主要肌群：臀大肌（孤立发力）</div>
+              <div class="ex-sets">
+                <span class="set-chip orange">4组 × 15次</span>
+                <span class="set-chip green">或杠铃臀推40-60kg</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('hip-thrust')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 翘臀神器！背部靠在训练凳上，骨盆保持中立，顶部收紧臀部并停留1秒。弹力带套在膝盖以上，向外撑可以增加臀中肌参与。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num orange">5</div>
+            <div class="ex-main">
+              <h4>单腿腿举 / 哑铃弓步蹲</h4>
+              <div class="ex-target">主要肌群：臀大肌、股四头肌（单侧）</div>
+              <div class="ex-sets">
+                <span class="set-chip orange">每侧3组 × 12次</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('lunge')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 单侧训练弥补两腿力量差异。弓步蹲时前腿膝盖不超过脚尖太多，上身保持竖直，后腿膝盖轻触地面即可起身。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num orange">6</div>
+            <div class="ex-main">
+              <h4>缆绳臀踢 / 弹力带后踢腿</h4>
+              <div class="ex-target">主要肌群：臀大肌下部（塑形）</div>
+              <div class="ex-sets">
+                <span class="set-chip orange">每侧3组 × 15次</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('kickback')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 孤立臀部下部的好动作，让臀部更圆更翘！踢腿时感受臀部收缩，不要用腰部代偿，幅度不需要太大但要感受到顶部发力。</div>
+        </div>
+      </div>
+      
+      <!-- Day 2: Back & Shoulders -->
+      <div class="day-plan" id="day-1">
+        <div class="day-header">
+          <div class="day-badge" style="background:var(--purple-bg);">💪</div>
+          <div class="day-info">
+            <h3>Day 2 · 背肩日</h3>
+            <p>主攻背阔肌 + 三角肌 + 斜方肌</p>
+            <div class="day-goal-tags">
+              <span class="goal-tag" style="background:var(--purple-bg);color:var(--purple);">背部线条</span>
+              <span class="goal-tag" style="background:var(--orange-bg);color:var(--orange);">肩部塑形</span>
+              <span class="goal-tag" style="background:var(--green-bg);color:var(--green);">改善体态</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num purple">1</div>
+            <div class="ex-main">
+              <h4>肩部热身旋转</h4>
+              <div class="ex-target">激活肩袖肌群</div>
+              <div class="ex-sets">
+                <span class="set-chip purple">臂绕环 20次 × 2</span>
+                <span class="set-chip green">弹力带外旋 15次×2</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('shoulder-warmup')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 肩部热身很重要，可以预防肩袖损伤。弹力带固定在低位，手肘90°做外旋动作。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num purple">2</div>
+            <div class="ex-main">
+              <h4>器械/坐姿绳索下拉</h4>
+              <div class="ex-target">主要肌群：背阔肌（宽背）</div>
+              <div class="ex-sets">
+                <span class="set-chip purple">4组 × 12次</span>
+                <span class="set-chip green">建议15-25kg</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('lat-pulldown')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 想象把手肘向下拉入口袋，不要用手臂出力。背部轻微后仰，感受背阔肌收缩。这个动作让背部更宽，侧面看体型更好看。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num purple">3</div>
+            <div class="ex-main">
+              <h4>坐姿绳索划船</h4>
+              <div class="ex-target">主要肌群：背中肌群、菱形肌</div>
+              <div class="ex-sets">
+                <span class="set-chip purple">4组 × 12次</span>
+                <span class="set-chip green">建议20-30kg</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('seated-row')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 背部挺直，收腹，肘部夹近身体两侧划向腰部。顶峰时肩胛骨向中间挤，停留1秒。改善背部线条、改善含胸驼背体态。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num purple">4</div>
+            <div class="ex-main">
+              <h4>哑铃侧平举</h4>
+              <div class="ex-target">主要肌群：三角肌中束（肩宽）</div>
+              <div class="ex-sets">
+                <span class="set-chip purple">4组 × 15次</span>
+                <span class="set-chip green">建议4-8kg</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('lateral-raise')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 手肘微屈，小拇指稍高于大拇指（像倒水动作），举到肩膀高度。不要耸肩！用肩部中间发力，不要甩重量。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num purple">5</div>
+            <div class="ex-main">
+              <h4>哑铃推举（坐姿）</h4>
+              <div class="ex-target">主要肌群：三角肌前束、中束</div>
+              <div class="ex-sets">
+                <span class="set-chip purple">3组 × 12次</span>
+                <span class="set-chip green">建议8-12kg</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('shoulder-press')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 手肘与肩同高或稍低开始，向上推举至几乎伸直（不锁死），背部靠稳椅背。避免腰部拱起。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num purple">6</div>
+            <div class="ex-main">
+              <h4>俯身哑铃划船（单臂）</h4>
+              <div class="ex-target">主要肌群：背阔肌、大圆肌</div>
+              <div class="ex-sets">
+                <span class="set-chip purple">每侧3组 × 12次</span>
+                <span class="set-chip green">建议8-12kg</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('one-arm-row')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 单腿跪在凳子上，同侧手撑稳，对侧手拉哑铃至腰侧，感受背部收缩。不要转动躯干。</div>
+        </div>
+      </div>
+      
+      <!-- Day 3: Core & Chest -->
+      <div class="day-plan" id="day-2">
+        <div class="day-header">
+          <div class="day-badge" style="background:var(--green-bg);">✨</div>
+          <div class="day-info">
+            <h3>Day 3 · 核心胸日</h3>
+            <p>主攻腹肌核心 + 胸大肌 + 上肢</p>
+            <div class="day-goal-tags">
+              <span class="goal-tag" style="background:var(--green-bg);color:var(--green);">马甲线</span>
+              <span class="goal-tag" style="background:var(--orange-bg);color:var(--orange);">胸部上提</span>
+              <span class="goal-tag" style="background:var(--purple-bg);color:var(--purple);">核心稳定</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num green">1</div>
+            <div class="ex-main">
+              <h4>平板支撑（Plank）</h4>
+              <div class="ex-target">主要肌群：腹横肌、全身核心</div>
+              <div class="ex-sets">
+                <span class="set-chip green">3组 × 30-60秒</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('plank')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 马甲线的基础！身体成直线，收腹收臀，不要塌腰也不要撅屁股。从30秒开始，每周增加5-10秒。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num green">2</div>
+            <div class="ex-main">
+              <h4>仰卧卷腹</h4>
+              <div class="ex-target">主要肌群：腹直肌（上腹）</div>
+              <div class="ex-sets">
+                <span class="set-chip green">4组 × 20次</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('crunch')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 不是起坐！只需将肩胛骨离开地面，感受腹部收缩。不要用脖子发力，手轻放耳侧。速度慢一些效果更好。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num green">3</div>
+            <div class="ex-main">
+              <h4>腿举卷腹（悬挂/仰卧）</h4>
+              <div class="ex-target">主要肌群：腹直肌下腹</div>
+              <div class="ex-sets">
+                <span class="set-chip green">4组 × 15次</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('leg-raise')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 专门练下腹部，马甲线最难出的部分！躺平，双腿抬起至90°再缓慢放下，腰部保持贴地，感受下腹收缩。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num green">4</div>
+            <div class="ex-main">
+              <h4>俄罗斯转体</h4>
+              <div class="ex-target">主要肌群：腹斜肌（腰线）</div>
+              <div class="ex-sets">
+                <span class="set-chip green">3组 × 每侧15次</span>
+                <span class="set-chip orange">可手持哑铃加重</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('russian-twist')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 练侧腹肌和腰线！坐姿上身后倾约45°，双脚悬空，左右交替转体。速度不要太快，用腹斜肌发力而不是靠惯性甩。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num green">5</div>
+            <div class="ex-main">
+              <h4>哑铃卧推 / 史密斯卧推</h4>
+              <div class="ex-target">主要肌群：胸大肌、三角肌前束</div>
+              <div class="ex-sets">
+                <span class="set-chip green">4组 × 12次</span>
+                <span class="set-chip orange">建议8-15kg/手</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('bench-press')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 女生练胸不会变成猛男！胸部训练可以让胸部更挺拔。哑铃卧推时手肘角度约75°，不要完全打开。感受胸肌收缩。</div>
+        </div>
+        
+        <div class="exercise-card">
+          <div class="exercise-card-top">
+            <div class="ex-num green">6</div>
+            <div class="ex-main">
+              <h4>哑铃飞鸟 / 绳索夹胸</h4>
+              <div class="ex-target">主要肌群：胸大肌（孤立塑形）</div>
+              <div class="ex-sets">
+                <span class="set-chip green">3组 × 15次</span>
+                <span class="set-chip orange">建议6-10kg/手</span>
+              </div>
+              <div style="margin-top:8px;"><button class="guide-btn" onclick="openGuide('fly')">📖 查看指导</button></div>
+            </div>
+          </div>
+          <div class="ex-tips">💡 胸部孤立塑形动作，让胸型更好看。张开时感受胸部充分拉伸，合拢时想象"拥抱一棵大树"，顶峰收缩停留。</div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- RECORD PAGE -->
+  <div class="page" id="page-record">
+    <div class="page-header green">
+      <h1>训练记录 ✅</h1>
+      <p>记录每次进步，见证自己的成长</p>
+    </div>
+    <div class="content-area">
+      
+      <div class="record-date-selector">
+        <button class="date-nav-btn" onclick="changeRecordDate(-1)">‹</button>
+        <div class="date-display" id="record-date-display"></div>
+        <button class="date-nav-btn" onclick="changeRecordDate(1)">›</button>
+      </div>
+      
+      <!-- Today's workout selector -->
+      <div class="card">
+        <div class="card-title"><span class="dot green"></span>今日训练类型</div>
+        <div style="display:flex;gap:8px;">
+          <button class="plan-tab-item active" id="rec-tab-0" onclick="selectRecordDay(0)" style="flex:1;padding:8px;border:1px solid var(--gray-200);border-radius:8px;background:var(--green-bg);color:var(--green);font-size:12px;font-weight:600;cursor:pointer;">🍑 臀腿日</button>
+          <button class="plan-tab-item" id="rec-tab-1" onclick="selectRecordDay(1)" style="flex:1;padding:8px;border:1px solid var(--gray-200);border-radius:8px;background:#fff;color:var(--text-secondary);font-size:12px;font-weight:600;cursor:pointer;">💪 背肩日</button>
+          <button class="plan-tab-item" id="rec-tab-2" onclick="selectRecordDay(2)" style="flex:1;padding:8px;border:1px solid var(--gray-200);border-radius:8px;background:#fff;color:var(--text-secondary);font-size:12px;font-weight:600;cursor:pointer;">✨ 核心胸</button>
+        </div>
+      </div>
+      
+      <!-- Log exercises -->
+      <div id="record-exercises"></div>
+      
+      <button class="save-btn" onclick="saveRecord()">💾 保存训练记录</button>
+      
+      <!-- History -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-title"><span class="dot green"></span>历史记录</div>
+        <div id="history-list">
+          <div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:13px;">完成第一次训练后，记录会显示在这里 💪</div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- PROFILE PAGE -->
+  <div class="page" id="page-profile">
+    <div class="page-header pink">
+      <h1>我的数据 📊</h1>
+      <p>身材数据 · 进度追踪 · 成就中心</p>
+    </div>
+    <div class="content-area">
+      
+      <!-- Profile card -->
+      <div class="profile-card">
+        <div class="profile-avatar">👸</div>
+        <div class="profile-name">我的健身档案</div>
+        <div style="font-size:12px;opacity:0.85;margin-top:2px;">158cm · 增肌塑性目标</div>
+        <div class="profile-stats-row">
+          <div class="profile-stat">
+            <div class="val" id="current-weight">50.0</div>
+            <div class="lbl">当前体重 kg</div>
+          </div>
+          <div class="profile-stat">
+            <div class="val" id="total-workouts">0</div>
+            <div class="lbl">总训练次数</div>
+          </div>
+          <div class="profile-stat">
+            <div class="val" id="training-days-count">0</div>
+            <div class="lbl">已训练天数</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Log body data -->
+      <div class="card">
+        <div class="card-title"><span class="dot pink"></span>记录今日数据</div>
+        <div class="data-input-row">
+          <div class="data-input-group">
+            <label>体重 (kg)</label>
+            <input type="number" id="input-weight" placeholder="如 49.5" step="0.1" min="30" max="120">
+          </div>
+          <div class="data-input-group">
+            <label>体脂率 (%)</label>
+            <input type="number" id="input-bodyfat" placeholder="如 22.5" step="0.1" min="5" max="50">
+          </div>
+        </div>
+        <div class="data-input-row">
+          <div class="data-input-group">
+            <label>腰围 (cm)</label>
+            <input type="number" id="input-waist" placeholder="如 62" step="0.5">
+          </div>
+          <div class="data-input-group">
+            <label>臀围 (cm)</label>
+            <input type="number" id="input-hip" placeholder="如 90" step="0.5">
+          </div>
+        </div>
+        <button class="log-btn" onclick="logBodyData()">记录数据 ✓</button>
+      </div>
+      
+      <!-- Weight chart -->
+      <div class="card">
+        <div class="card-title"><span class="dot pink"></span>体重变化</div>
+        <canvas id="weight-chart" height="120" style="width:100%;"></canvas>
+        <div id="weight-empty" style="text-align:center;padding:20px;color:var(--text-secondary);font-size:13px;display:block;">记录数据后，图表会在这里显示 📈</div>
+      </div>
+      
+      <!-- Photo comparison -->
+      <div class="card">
+        <div class="card-title"><span class="dot pink"></span>身材对比照片</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;font-weight:500;">初始照片</div>
+            <div class="photo-upload-area" onclick="showToast('选择相册中的照片作为初始对比照')">
+              <div style="font-size:28px;">📷</div>
+              <p>点击选择</p>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;font-weight:500;">最新照片</div>
+            <div class="photo-upload-area" onclick="showToast('选择最新的对比照片')">
+              <div style="font-size:28px;">📷</div>
+              <p>点击选择</p>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:8px;text-align:center;">每月拍一张，见证变化最直观 ✨</div>
+      </div>
+      
+      <!-- Achievements -->
+      <div class="card">
+        <div class="card-title"><span class="dot pink"></span>成就中心</div>
+        <div class="achievement-grid" id="achievements-grid"></div>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- FUNCTIONAL TRAINING PAGE -->
+  <div class="page" id="page-func">
+    <div class="page-header teal">
+      <h1>功能训练 🔬</h1>
+      <p>身体功能开发 · 关节灵活性 · 核心重建</p>
+    </div>
+    <div class="content-area">
+      
+      <div class="func-intro-card">
+        <h2>不只是好看，更要好用</h2>
+        <p>功能训练关注的是：你的身体能不能真正地运转？关节有没有活动空间？核心能不能在运动时真正稳定？力量能不能有效传导？下面是分4个阶段的系统方案。</p>
+      </div>
+      
+      <div class="phase-tabs">
+        <button class="phase-tab active" onclick="switchPhase(0)"><span class="phase-num">一</span>核心重塑</button>
+        <button class="phase-tab" onclick="switchPhase(1)"><span class="phase-num">二</span>关节解锁</button>
+        <button class="phase-tab" onclick="switchPhase(2)"><span class="phase-num">三</span>模式重建</button>
+        <button class="phase-tab" onclick="switchPhase(3)"><span class="phase-num">四</span>动力链整合</button>
+      </div>
+
+      <!-- Phase 0: Core Rebuild -->
+      <div class="phase-content active" id="phase-0">
+        <div class="phase-info-bar">
+          <div class="phase-info-num">1</div>
+          <div class="phase-info-text">
+            <h4>核心重塑（第1-2周）</h4>
+            <p>建立腹内压、深层核心抗伸展/抗旋转/抗侧屈</p>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🫁</div>
+            <div class="func-ex-main">
+              <h4>90/90腹式呼吸</h4>
+              <div class="func-ex-desc">仰卧，脚踩墙膝盖髋部各90°，用鼻子吸气让腹部360°扩张，呼气时感受腹横肌收紧</div>
+              <div class="func-ex-tags"><span class="func-tag">腹内压建立</span><span class="func-tag">每日可练</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('breath-90')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🪲</div>
+            <div class="func-ex-main">
+              <h4>死虫式</h4>
+              <div class="func-ex-desc">仰卧四肢朝天，逐一下放对侧肢体，全程保持腰部贴地——这就是「抗伸展」核心</div>
+              <div class="func-ex-tags"><span class="func-tag">抗伸展</span><span class="func-tag warm">核心基础</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('deadbug')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🐦</div>
+            <div class="func-ex-main">
+              <h4>鸟狗式</h4>
+              <div class="func-ex-desc">手脚跪姿，对侧手脚同时伸出，核心发力保持躯干完全不晃动</div>
+              <div class="func-ex-tags"><span class="func-tag">对侧核心</span><span class="func-tag warm">脊柱稳定</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('birddog')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🧱</div>
+            <div class="func-ex-main">
+              <h4>侧桥</h4>
+              <div class="func-ex-desc">侧卧单肘支撑，髋部推离地面，身体成一条直线——抗侧屈核心训练</div>
+              <div class="func-ex-tags"><span class="func-tag">抗侧屈</span><span class="func-tag warm">侧腹深层</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('side-plank')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🎈</div>
+            <div class="func-ex-main">
+              <h4>仰卧吹气球（腹内压进阶）</h4>
+              <div class="func-ex-desc">仰卧脚踩墙，呼气时对着气球缓慢吹气，同时感受深层腹部持续收紧</div>
+              <div class="func-ex-tags"><span class="func-tag">腹内压进阶</span><span class="func-tag">膈肌训练</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('balloon')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🔒</div>
+            <div class="func-ex-main">
+              <h4>跪姿Pallof Press（抗旋转）</h4>
+              <div class="func-ex-desc">跪姿侧对弹力带/绳索，双手向前推出手柄，对抗绳索旋转拉力保持躯干不转</div>
+              <div class="func-ex-tags"><span class="func-tag">抗旋转</span><span class="func-tag warm">腹斜肌深层</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('pallof')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 1: Joint Mobility -->
+      <div class="phase-content" id="phase-1">
+        <div class="phase-info-bar">
+          <div class="phase-info-num">2</div>
+          <div class="phase-info-text">
+            <h4>关节解锁（第3-4周）</h4>
+            <p>肩关节活动度、胸椎旋转、髋关节全方位、肩胛骨控制</p>
+          </div>
+        </div>
+
+        <!-- 肩颈舒缓专区 -->
+        <div class="neck-relief-zone">
+          <h3>🆘 肩颈舒缓专区</h3>
+          <p>你有肩颈紧张问题，以下动作可以每天做，每次5-10分钟</p>
+
+          <div class="func-exercise-card" style="margin-bottom:8px;">
+            <div class="func-ex-top">
+              <div class="func-ex-icon" style="background:#FEF3C7;">🧘</div>
+              <div class="func-ex-main">
+                <h4>枕下肌群释放</h4>
+                <div class="func-ex-desc">仰卧，将两个网球放在后脑勺下（枕骨下方），轻轻左右摇头，感受深层肌群被按摩</div>
+                <div class="func-ex-tags"><span class="func-tag">每日必做</span><span class="func-tag warm">头痛缓解</span></div>
+                <button class="func-guide-btn" onclick="openFuncGuide('suboccipital')">📖 查看指导</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="func-exercise-card" style="margin-bottom:8px;">
+            <div class="func-ex-top">
+              <div class="func-ex-icon" style="background:#FEF3C7;">😺</div>
+              <div class="func-ex-main">
+                <h4>猫牛式</h4>
+                <div class="func-ex-desc">手脚跪姿，吸气抬头塌腰，呼气弓背低头——逐节活动脊柱</div>
+                <div class="func-ex-tags"><span class="func-tag">脊柱逐节活动</span><span class="func-tag warm">缓解僵硬</span></div>
+                <button class="func-guide-btn" onclick="openFuncGuide('cat-cow')">📖 查看指导</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="func-exercise-card" style="margin-bottom:8px;">
+            <div class="func-ex-top">
+              <div class="func-ex-icon" style="background:#FEF3C7;">🤸</div>
+              <div class="func-ex-main">
+                <h4>胸小肌+上斜方肌伸展</h4>
+                <div class="func-ex-desc">门框伸展：双手扶门框，身体前倾感受胸部前侧拉伸；侧头拉伸：一手轻拉头部向侧方</div>
+                <div class="func-ex-tags"><span class="func-tag">肩颈放松</span><span class="func-tag warm">办公室必备</span></div>
+                <button class="func-guide-btn" onclick="openFuncGuide('chest-stretch')">📖 查看指导</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🔄</div>
+            <div class="func-ex-main">
+              <h4>胸椎旋转</h4>
+              <div class="func-ex-desc">侧卧膝盖弯曲，双手前伸并拢，上方手打开向后旋转——打开胸椎活动度</div>
+              <div class="func-ex-tags"><span class="func-tag">胸椎活动度</span><span class="func-tag warm">改善圆肩</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('t-spine')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🧱</div>
+            <div class="func-ex-main">
+              <h4>肩胛骨滑墙</h4>
+              <div class="func-ex-desc">背靠墙站立，手臂贴墙上滑（像投降动作），保持肘腕始终贴墙——训练肩胛骨上回旋控制</div>
+              <div class="func-ex-tags"><span class="func-tag">肩胛骨控制</span><span class="func-tag">过顶活动度</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('wall-slide')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🐻</div>
+            <div class="func-ex-main">
+              <h4>前锯肌熊爬</h4>
+              <div class="func-ex-desc">手脚四点支撑，膝盖离地5cm，前后缓慢爬行——激活前锯肌，改善翼状肩胛</div>
+              <div class="func-ex-tags"><span class="func-tag">前锯肌激活</span><span class="func-tag warm">肩带稳定</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('bear-crawl')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">⭕</div>
+            <div class="func-ex-main">
+              <h4>髋关节CARs</h4>
+              <div class="func-ex-desc">站立单腿支撑，另一腿屈膝在空中画最大圆圈——全方位活动髋关节囊</div>
+              <div class="func-ex-tags"><span class="func-tag">髋关节活动度</span><span class="func-tag warm">关节囊健康</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('hip-cars')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🦾</div>
+            <div class="func-ex-main">
+              <h4>弹力带肩袖强化</h4>
+              <div class="func-ex-desc">弹力带固定在低位，肘关节夹紧身体弯曲90°，小臂向外旋转——强化冈上/冈下肌</div>
+              <div class="func-ex-tags"><span class="func-tag">肩袖肌群</span><span class="func-tag caution">预防肩伤</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('rotator-cuff')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">👼</div>
+            <div class="func-ex-main">
+              <h4>墙上天使</h4>
+              <div class="func-ex-desc">靠墙站立，手臂像天使翅膀一样沿墙面上下滑动——同时训练肩胛骨后缩与下沉</div>
+              <div class="func-ex-tags"><span class="func-tag">肩胛骨多向控制</span><span class="func-tag">改善圆肩驼背</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('wall-angel')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2: Movement Pattern -->
+      <div class="phase-content" id="phase-2">
+        <div class="phase-info-bar">
+          <div class="phase-info-num">3</div>
+          <div class="phase-info-text">
+            <h4>模式重建（第5-6周）</h4>
+            <p>在稳定核心的基础上重建蹲、铰链、推、拉、旋转、步态六大模式</p>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🏋️</div>
+            <div class="func-ex-main">
+              <h4>高脚杯深蹲</h4>
+              <div class="func-ex-desc">双手捧哑铃于胸前，肘部夹在膝盖内侧——这个变式天然纠正深蹲模式中的躯干前倾问题</div>
+              <div class="func-ex-tags"><span class="func-tag">蹲模式重建</span><span class="func-tag warm">深蹲进阶基础</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('goblet-squat')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🦩</div>
+            <div class="func-ex-main">
+              <h4>单腿硬拉</h4>
+              <div class="func-ex-desc">单腿站立，对侧手持哑铃，髋关节主导前倾——同时训练髋铰链和单腿平衡</div>
+              <div class="func-ex-tags"><span class="func-tag">髋铰链+平衡</span><span class="func-tag warm">下肢动力链</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('single-leg-rdl')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🤸</div>
+            <div class="func-ex-main">
+              <h4>俯卧撑退阶/进阶</h4>
+              <div class="func-ex-desc">从跪姿→标准→负重，全程保持核心收紧如一块板——推模式重建</div>
+              <div class="func-ex-tags"><span class="func-tag">推模式</span><span class="func-tag">核心联动推</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('pushup')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🏹</div>
+            <div class="func-ex-main">
+              <h4>弹力带划船</h4>
+              <div class="func-ex-desc">双脚踩弹力带，髋部后推半蹲，双手上拉至腰侧——拉模式重建</div>
+              <div class="func-ex-tags"><span class="func-tag">拉模式</span><span class="func-tag">背链激活</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('band-row')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🏗️</div>
+            <div class="func-ex-main">
+              <h4>土耳其起立（减负版）</h4>
+              <div class="func-ex-desc">从仰卧到站立的全流程动力链整合——用轻哑铃或空手先学会每个分解阶段</div>
+              <div class="func-ex-tags"><span class="func-tag">全身动力链</span><span class="func-tag warm">肩髋联锁</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('tgu')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🎯</div>
+            <div class="func-ex-main">
+              <h4>过头深蹲</h4>
+              <div class="func-ex-desc">双手举棍（或空手）在头顶，保持手臂垂直下行深蹲——检验肩髋联锁的终极动作</div>
+              <div class="func-ex-tags"><span class="func-tag">肩髋联锁</span><span class="func-tag caution">动作模式筛查</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('oh-squat')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3: Kinetic Chain -->
+      <div class="phase-content" id="phase-3">
+        <div class="phase-info-bar">
+          <div class="phase-info-num">4</div>
+          <div class="phase-info-text">
+            <h4>动力链整合（第7周+）</h4>
+            <p>负重位移、旋转爆发、地面反作用力传导、功能性循环训练</p>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🚶</div>
+            <div class="func-ex-main">
+              <h4>农夫行走</h4>
+              <div class="func-ex-desc">双手各握哑铃（或壶铃），核心收紧，以正常步态行走——全身抗侧屈负重</div>
+              <div class="func-ex-tags"><span class="func-tag">负重抗侧屈</span><span class="func-tag warm">抓握+核心</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('farmer-walk')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">💫</div>
+            <div class="func-ex-main">
+              <h4>药球旋转投掷</h4>
+              <div class="func-ex-desc">侧身对墙站立，药球从后脚侧转向前脚侧爆发投出——旋转爆发力训练</div>
+              <div class="func-ex-tags"><span class="func-tag">旋转爆发</span><span class="func-tag warm">核心传导</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('med-ball')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🚀</div>
+            <div class="func-ex-main">
+              <h4>跳箱/跳远</h4>
+              <div class="func-ex-desc">双脚起跳上箱或向前跳远，落地屈膝缓冲——下肢爆发力</div>
+              <div class="func-ex-tags"><span class="func-tag">爆发力</span><span class="func-tag caution">注意落地缓冲</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('box-jump')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">🦎</div>
+            <div class="func-ex-main">
+              <h4>前向/侧向熊爬</h4>
+              <div class="func-ex-desc">手脚四点支撑，膝盖离地，向前和侧向交替爬行——四肢协调+核心抗旋转</div>
+              <div class="func-ex-tags"><span class="func-tag">四肢协调</span><span class="func-tag warm">爬行训练</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('bear-crawl-dyn')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="func-exercise-card">
+          <div class="func-ex-top">
+            <div class="func-ex-icon">⚡</div>
+            <div class="func-ex-main">
+              <h4>EMOM功能循环</h4>
+              <div class="func-ex-desc">每分钟完成一组动作组合，剩余时间休息→这是一个训练模板，可以根据需求自定义</div>
+              <div class="func-ex-tags"><span class="func-tag">综合循环</span><span class="func-tag warm">心肺+力量</span></div>
+              <button class="func-guide-btn" onclick="openFuncGuide('emom')">📖 查看指导</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="switchPage('home')" id="nav-home">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">首页</div>
+    </div>
+    <div class="nav-item" onclick="switchPage('plan')" id="nav-plan">
+      <div class="nav-icon">📋</div>
+      <div class="nav-label">训练计划</div>
+    </div>
+    <div class="nav-item" onclick="switchPage('func')" id="nav-func">
+      <div class="nav-icon">🔬</div>
+      <div class="nav-label">功能训练</div>
+    </div>
+    <div class="nav-item" onclick="switchPage('record')" id="nav-record">
+      <div class="nav-icon">✅</div>
+      <div class="nav-label">训练记录</div>
+    </div>
+    <div class="nav-item" onclick="switchPage('profile')" id="nav-profile">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">我的数据</div>
+    </div>
+  </nav>
+
+  <!-- GUIDE SHEET OVERLAY -->
+  <div class="guide-overlay" id="guide-overlay" onclick="closeGuide(event)">
+    <div class="guide-sheet" id="guide-sheet">
+      <div class="guide-handle-wrap"><div class="guide-handle"></div></div>
+      <div class="guide-header">
+        <div class="guide-header-left">
+          <h2 id="guide-title">动作名称</h2>
+          <p id="guide-subtitle">目标肌群</p>
+        </div>
+        <button class="guide-close" onclick="closeGuideBtn()">✕</button>
+      </div>
+      <div class="guide-body" id="guide-body"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ========== DATA ==========
+const STORAGE_KEY = 'fitness_app_data';
+let appData = {
+  weekCheckins: {}, // date -> dayType
+  bodyLogs: [],     // {date, weight, bodyfat, waist, hip}
+  trainingLogs: {}, // date -> {dayType, exercises: [{name, sets:[{reps, weight}]}]}
+  streak: 0,
+  totalWorkouts: 0
+};
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) appData = { ...appData, ...JSON.parse(raw) };
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
+
+// ========== PLAN DATA ==========
+const dayPlans = [
+  {
+    name: '臀腿日', emoji: '🍑', color: 'orange',
+    exercises: ['髋关节激活（热身）', '史密斯深蹲', '罗马尼亚硬拉', '弹力带臀推', '弓步蹲', '缆绳臀踢']
+  },
+  {
+    name: '背肩日', emoji: '💪', color: 'purple',
+    exercises: ['肩部热身', '绳索下拉', '坐姿绳索划船', '哑铃侧平举', '哑铃推举', '单臂划船']
+  },
+  {
+    name: '核心胸日', emoji: '✨', color: 'green',
+    exercises: ['平板支撑', '仰卧卷腹', '腿举卷腹', '俄罗斯转体', '哑铃卧推', '哑铃飞鸟']
+  }
+];
+
+const tips = [
+  '训练后30分钟内补充蛋白质（鸡蛋、鸡胸肉、蛋白粉），帮助肌肉修复和生长。',
+  '每组训练之间休息60-90秒。大重量复合动作可以休息2-3分钟。',
+  '渐进超负荷是增肌的关键：每隔1-2周尝试增加0.5-1kg的重量或多做1-2个重复次数。',
+  '充足的睡眠（7-9小时）是增肌的秘密武器，肌肉在睡眠中修复和生长。',
+  '马甲线不只靠练腹肌，体脂降低才能显现。饮食控制占了很大比例，少吃精制糖和油炸食品。',
+  '感受到肌肉的"燃烧感"是正常的，说明你在正确地刺激目标肌群。但如果关节疼痛要立即停止。',
+  '保持良好体态：坐着时收腹挺胸，走路时臀部用力，这些日常习惯也在练臀。',
+  '多喝水！训练时身体需要更多水分，每天至少2升，训练前后各补充250-500ml。'
+];
+
+// ========== NAVIGATION ==========
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  if (page === 'home') updateHome();
+  if (page === 'record') updateRecordPage();
+  if (page === 'profile') updateProfile();
+  if (page === 'func') updateFuncPage();
+}
+
+// ========== HOME PAGE ==========
+function getToday() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getTodayDayIndex() {
+  const d = new Date().getDay();
+  const map = { 1: 0, 3: 1, 5: 2, 0: 0, 2: 1, 4: 2, 6: 0 };
+  return map[d] || 0;
+}
+
+function updateHome() {
+  const today = getToday();
+  const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+  const now = new Date();
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - now.getDay());
+  
+  // Week calendar
+  const cal = document.getElementById('week-calendar');
+  cal.innerHTML = '';
+  let weekDone = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    const dateStr = d.toISOString().slice(0, 10);
+    const isToday = dateStr === today;
+    const isDone = appData.weekCheckins[dateStr];
+    if (isDone) weekDone++;
+    const div = document.createElement('div');
+    div.className = 'week-day';
+    const circle = isDone ? `<div class="day-circle done" onclick="toggleCheckin('${dateStr}')">✓</div>` :
+      `<div class="day-circle ${isToday ? 'today' : ''}" onclick="toggleCheckin('${dateStr}')">${weekDays[d.getDay()]}</div>`;
+    div.innerHTML = circle + `<div class="day-label">${weekDays[d.getDay()]}</div>`;
+    cal.appendChild(div);
+  }
+  document.getElementById('week-done').textContent = weekDone;
+  
+  // Streak
+  let streak = 0;
+  let checkDate = new Date();
+  while (true) {
+    const ds = checkDate.toISOString().slice(0, 10);
+    if (appData.weekCheckins[ds]) { streak++; checkDate.setDate(checkDate.getDate() - 1); }
+    else break;
+  }
+  document.getElementById('streak-days').textContent = streak;
+  
+  // Today plan
+  const dayIdx = getTodayDayIndex();
+  const plan = dayPlans[dayIdx];
+  document.getElementById('today-day-name').textContent = plan.name;
+  const exList = document.getElementById('today-exercises');
+  const icons = ['🍑', '🏋️', '🔥', '💫', '🦵', '⚡'];
+  const colors = ['orange', 'purple', 'green', 'orange', 'purple', 'green'];
+  const details = ['热身激活 · 弹力带', '4组×12次 · 主要复合', '4组×10次 · 臀腿强化', '4组×15次 · 孤立臀部', '每侧3组×12次', '每侧3组×15次'];
+  exList.innerHTML = plan.exercises.slice(0, 4).map((ex, i) => `
+    <div class="exercise-item" onclick="switchPage('plan')">
+      <div class="exercise-icon ${colors[i]}">${icons[i]}</div>
+      <div class="exercise-info">
+        <div class="exercise-name">${ex}</div>
+        <div class="exercise-detail">${details[i] || '详见训练计划'}</div>
+      </div>
+    </div>
+  `).join('');
+  
+  // Daily tip
+  const tipIdx = new Date().getDate() % tips.length;
+  document.getElementById('daily-tip').textContent = tips[tipIdx];
+}
+
+function toggleCheckin(date) {
+  if (appData.weekCheckins[date]) delete appData.weekCheckins[date];
+  else appData.weekCheckins[date] = true;
+  saveData();
+  updateHome();
+  showToast(appData.weekCheckins[date] ? '打卡成功！继续加油 🔥' : '已取消打卡');
+}
+
+function startWorkout() {
+  const today = getToday();
+  appData.weekCheckins[today] = true;
+  appData.totalWorkouts = (appData.totalWorkouts || 0) + 1;
+  saveData();
+  showToast('开始训练！加油宝贝 💪');
+  switchPage('record');
+}
+
+// ========== PLAN PAGE ==========
+function switchDay(idx) {
+  document.querySelectorAll('.plan-tab-item').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.day-plan').forEach((p, i) => {
+    p.classList.toggle('active', i === idx);
+  });
+}
+
+// ========== GUIDE DATA ==========
+const guideData = {
+  'squat': {
+    title: '深蹲', subtitle: '主攻：股四头肌 · 臀大肌 · 腘绳肌',
+    color: 'orange', biliSearch: '深蹲正确动作教学女生',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="22" rx="4" fill="#E5E7EB"/>
+        <ellipse cx="45" cy="62" rx="18" ry="14" fill="#FF6B35" opacity="0.85"/>
+        <rect x="27" y="72" width="16" height="38" rx="6" fill="#FF6B35" opacity="0.75"/>
+        <rect x="47" y="72" width="16" height="38" rx="6" fill="#FF6B35" opacity="0.75"/>
+        <rect x="29" y="108" width="14" height="22" rx="5" fill="#A78BFA" opacity="0.7"/>
+        <rect x="47" y="108" width="14" height="22" rx="5" fill="#A78BFA" opacity="0.7"/>
+      </svg>`,
+      primary: ['股四头肌（大腿前侧）', '臀大肌（臀部）'],
+      secondary: ['腘绳肌（大腿后侧）'],
+      stabilizer: ['核心肌群', '小腿肌群']
+    },
+    steps: [
+      { text: '<strong>站立准备：</strong>双脚与肩同宽或略宽，脚尖朝外约30-45°' },
+      { text: '<strong>下蹲过程：</strong>臀部先向后坐，再向下，膝盖跟脚尖方向保持一致' },
+      { text: '<strong>下蹲深度：</strong>大腿至少平行地面，有能力可以更深（全深蹲）' },
+      { text: '<strong>起身过程：</strong>脚后跟发力蹬地，臀部收紧向上推，挺胸抬头' },
+      { text: '<strong>顶部：</strong>不要完全锁死膝关节，保持轻微弯曲' }
+    ],
+    errors: [
+      '膝盖内扣（X形腿）—— 意识膝盖朝外，可用弹力带套膝盖辅助',
+      '脚后跟离地 —— 检查脚踝灵活性，可在脚跟垫小板子过渡',
+      '上身过度前倾 —— 保持胸部抬起，视线看前方偏上'
+    ],
+    breath: [
+      { type: 'inhale', label: '吸气', desc: '下蹲时缓慢吸气' },
+      { type: 'hold', label: '屏气', desc: '底部短暂屏住' },
+      { type: 'exhale', label: '呼气', desc: '发力起身时呼气' }
+    ]
+  },
+  'rdl': {
+    title: '罗马尼亚硬拉', subtitle: '主攻：腘绳肌 · 臀大肌 · 竖脊肌',
+    color: 'orange', biliSearch: '罗马尼亚硬拉教学女生翘臀',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/>
+        <rect x="37" y="32" width="6" height="40" rx="3" fill="#A78BFA" opacity="0.7"/>
+        <rect x="47" y="32" width="6" height="40" rx="3" fill="#A78BFA" opacity="0.7"/>
+        <ellipse cx="45" cy="56" rx="16" ry="12" fill="#FF6B35" opacity="0.8"/>
+        <rect x="27" y="66" width="16" height="40" rx="6" fill="#FF6B35" opacity="0.85"/>
+        <rect x="47" y="66" width="16" height="40" rx="6" fill="#FF6B35" opacity="0.85"/>
+        <rect x="29" y="106" width="14" height="24" rx="5" fill="#E5E7EB"/>
+        <rect x="47" y="106" width="14" height="24" rx="5" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['腘绳肌（大腿后侧）', '臀大肌（臀部）'],
+      secondary: ['竖脊肌（下背部）'],
+      stabilizer: ['核心肌群', '斜方肌']
+    },
+    steps: [
+      { text: '<strong>起始位置：</strong>站直，双手握杠铃（或哑铃），置于大腿前，背部挺直' },
+      { text: '<strong>下放过程：</strong>髋关节向后推，上身顺势前倾，杠铃贴腿下滑' },
+      { text: '<strong>感受拉伸：</strong>当感受到腘绳肌（大腿后侧）强烈拉伸感时停止' },
+      { text: '<strong>起身过程：</strong>臀部向前推，躯干抬起，直到完全站立' },
+      { text: '<strong>顶部收缩：</strong>顶部挤压臀部，停留0.5-1秒' }
+    ],
+    errors: [
+      '弓背/驼背下放 —— 全程保持背部平直如一块板，想象脊背上放了一杯水',
+      '膝盖弯曲太多 —— 这是硬拉不是深蹲，膝盖只要微弯，动作以髋关节为主导',
+      '杠铃离腿太远 —— 保持杠铃贴近腿，这样可以减少腰部压力'
+    ],
+    breath: [
+      { type: 'inhale', label: '吸气', desc: '下放时吸气，腹部用力' },
+      { type: 'exhale', label: '呼气', desc: '起身发力时呼气' }
+    ]
+  },
+  'hip-thrust': {
+    title: '臀推', subtitle: '主攻：臀大肌（孤立发力）',
+    color: 'orange', biliSearch: '臀推动作教学翘臀',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/>
+        <ellipse cx="45" cy="58" rx="22" ry="18" fill="#FF6B35" opacity="0.9"/>
+        <rect x="27" y="72" width="16" height="30" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="72" width="16" height="30" rx="6" fill="#E5E7EB"/>
+        <rect x="29" y="102" width="14" height="28" rx="5" fill="#E5E7EB"/>
+        <rect x="47" y="102" width="14" height="28" rx="5" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['臀大肌（整个臀部）'],
+      secondary: ['腘绳肌', '臀中肌'],
+      stabilizer: ['核心肌群', '股四头肌']
+    },
+    steps: [
+      { text: '<strong>准备姿势：</strong>上背部靠在训练凳边缘，双脚踩地与髋同宽，膝盖弯曲约90°' },
+      { text: '<strong>弹力带：</strong>将弹力带套在大腿根部膝盖以上，双膝略向外撑' },
+      { text: '<strong>推起过程：</strong>以臀部发力将髋部向上推，直到大腿与地面平行' },
+      { text: '<strong>顶部收缩：</strong>顶部用力夹紧臀部，保持1-2秒，感受强烈收缩感' },
+      { text: '<strong>下放：</strong>缓慢控制地放下，但不要完全落地，保持张力' }
+    ],
+    errors: [
+      '腰部代偿拱起 —— 骨盆保持中立，不要让腰部过度弯曲，想象肚脐向内收',
+      '脚的位置太近或太远 —— 顶部大腿应与地面平行，调整脚的位置',
+      '膝盖内扣 —— 主动向外撑膝盖，弹力带能帮助你意识到这点'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '推起发力时呼气' },
+      { type: 'hold', label: '顶部', desc: '夹紧停留时自然呼吸' },
+      { type: 'inhale', label: '吸气', desc: '下放时吸气' }
+    ]
+  },
+  'lunge': {
+    title: '弓步蹲', subtitle: '主攻：臀大肌 · 股四头肌（单侧）',
+    color: 'orange', biliSearch: '弓步蹲动作教学女生',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="20" rx="4" fill="#E5E7EB"/>
+        <ellipse cx="45" cy="60" rx="16" ry="12" fill="#FF6B35" opacity="0.8"/>
+        <rect x="29" y="70" width="14" height="36" rx="6" fill="#FF6B35" opacity="0.85"/>
+        <rect x="47" y="70" width="14" height="36" rx="6" fill="#A78BFA" opacity="0.6"/>
+        <rect x="30" y="106" width="12" height="24" rx="5" fill="#E5E7EB"/>
+        <rect x="48" y="106" width="12" height="24" rx="5" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['臀大肌（前腿）', '股四头肌（前腿）'],
+      secondary: ['腘绳肌', '臀中肌'],
+      stabilizer: ['核心肌群', '小腿稳定']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>站立，双手握哑铃放在身体两侧（或叉腰）' },
+      { text: '<strong>迈步：</strong>一脚向前迈出大步，前脚掌踩实，后脚掌可以脚尖着地' },
+      { text: '<strong>下蹲：</strong>后膝盖直线下落，接近但不接触地面，前膝盖90°弯曲' },
+      { text: '<strong>起身：</strong>前脚掌发力推地，臀部收紧，回到起始位置' },
+      { text: '<strong>换腿：</strong>换另一侧重复，两侧各完成规定次数' }
+    ],
+    errors: [
+      '前膝盖过于超过脚尖 —— 迈步距离要足够大，让膝盖角度接近90°',
+      '躯干前倾太多 —— 保持上身直立，视线平视前方',
+      '前脚踩中线 —— 两脚应与臀部同宽，不是踩在一条线上'
+    ],
+    breath: [
+      { type: 'inhale', label: '吸气', desc: '下蹲时吸气' },
+      { type: 'exhale', label: '呼气', desc: '起身推地时呼气' }
+    ]
+  },
+  'kickback': {
+    title: '后踢腿', subtitle: '主攻：臀大肌下部（孤立塑形）',
+    color: 'orange', biliSearch: '缆绳臀踢弹力带后踢腿教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/>
+        <ellipse cx="45" cy="60" rx="20" ry="16" fill="#FF6B35" opacity="0.9"/>
+        <rect x="27" y="74" width="16" height="32" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="74" width="16" height="32" rx="6" fill="#E5E7EB"/>
+        <rect x="29" y="106" width="14" height="24" rx="5" fill="#E5E7EB"/>
+        <rect x="47" y="106" width="14" height="24" rx="5" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['臀大肌（下部）'],
+      secondary: ['腘绳肌'],
+      stabilizer: ['核心稳定', '支撑腿平衡']
+    },
+    steps: [
+      { text: '<strong>准备：</strong>面对缆绳机站立，脚踝挂上绳索，双手扶住机器保持平衡' },
+      { text: '<strong>核心收紧：</strong>轻微前倾，腹部收紧，不要弓腰' },
+      { text: '<strong>踢腿：</strong>保持膝盖轻微弯曲，向后踢出，感受臀部收缩' },
+      { text: '<strong>顶部停留：</strong>在最高点夹紧臀部停留0.5秒' },
+      { text: '<strong>还原：</strong>缓慢控制放回，不要甩动，保持全程臀部发力' }
+    ],
+    errors: [
+      '腰部拱起代偿 —— 幅度不需要太大，10-15°就够，感受到臀部收缩才是重点',
+      '用动量甩腿 —— 慢下来，每次都要感受到臀部在发力',
+      '支撑腿弯曲太多 —— 支撑腿保持轻微弯曲，躯干稳定'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '踢腿收缩时呼气' },
+      { type: 'inhale', label: '吸气', desc: '还原时吸气' }
+    ]
+  },
+  'hip-warmup': {
+    title: '髋关节激活', subtitle: '激活臀中肌 · 预防膝盖代偿',
+    color: 'orange', biliSearch: '臀部激活热身动作',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="20" rx="4" fill="#E5E7EB"/>
+        <ellipse cx="45" cy="58" rx="20" ry="14" fill="#FF6B35" opacity="0.7"/>
+        <rect x="20" y="54" width="12" height="24" rx="5" fill="#FF6B35" opacity="0.8"/>
+        <rect x="58" y="54" width="12" height="24" rx="5" fill="#FF6B35" opacity="0.8"/>
+        <rect x="27" y="70" width="16" height="36" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="70" width="16" height="36" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['臀中肌（臀部外侧）'],
+      secondary: ['臀大肌', '髋外旋肌群'],
+      stabilizer: ['核心', '髋屈肌']
+    },
+    steps: [
+      { text: '<strong>侧卧蚌式：</strong>侧躺，膝盖弯曲60°，脚踝并拢，将弹力带套在膝盖上方' },
+      { text: '<strong>打开动作：</strong>保持脚踝并拢，上方膝盖向上打开，像蚌壳张开' },
+      { text: '<strong>感受：</strong>感受臀部外侧（臀中肌）的收缩，不要让骨盆翻转' },
+      { text: '<strong>弹力带侧步：</strong>弹力带套膝上，半蹲姿势，向侧面迈步20步后换向' }
+    ],
+    errors: [
+      '骨盆随膝盖一起转 —— 只转大腿，保持骨盆稳定不动',
+      '弹力带太松没有阻力 —— 选合适力度的弹力带，全程保持张力'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '打开时呼气' },
+      { type: 'inhale', label: '吸气', desc: '还原时吸气' }
+    ]
+  },
+  'lat-pulldown': {
+    title: '绳索下拉', subtitle: '主攻：背阔肌 · 让背部更宽',
+    color: 'purple', biliSearch: '坐姿绳索下拉背阔肌教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="18" y="32" width="18" height="38" rx="6" fill="#7C3AED" opacity="0.8"/>
+        <rect x="54" y="32" width="18" height="38" rx="6" fill="#7C3AED" opacity="0.8"/>
+        <rect x="33" y="32" width="24" height="42" rx="4" fill="#7C3AED" opacity="0.65"/>
+        <rect x="36" y="72" width="18" height="22" rx="4" fill="#E5E7EB"/>
+        <rect x="27" y="90" width="16" height="30" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="90" width="16" height="30" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['背阔肌（背部整体）'],
+      secondary: ['菱形肌', '大圆肌', '肱二头肌'],
+      stabilizer: ['核心', '斜方肌下束']
+    },
+    steps: [
+      { text: '<strong>握把：</strong>宽握（比肩稍宽），正手握（手心朝前）' },
+      { text: '<strong>坐姿：</strong>坐稳，大腿卡在护垫下，轻微后仰15°，胸部挺起' },
+      { text: '<strong>下拉：</strong>肘部引导，像把手肘"塞入裤兜"，把横杆拉向锁骨位置' },
+      { text: '<strong>顶峰收缩：</strong>到达最低点时，挤压背阔肌，停留0.5秒' },
+      { text: '<strong>还原：</strong>控制还原，感受背阔肌拉伸，不要让重量带着走' }
+    ],
+    errors: [
+      '用二头肌拉 —— 想象手只是"挂钩"，主动用肘部下拉',
+      '后仰太多变成卧推角度 —— 轻微后仰即可，不要夸张',
+      '完全放开不控制 —— 还原要慢，1-2秒，保持肌肉张力'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '下拉时呼气' },
+      { type: 'inhale', label: '吸气', desc: '还原时吸气' }
+    ]
+  },
+  'seated-row': {
+    title: '坐姿绳索划船', subtitle: '主攻：背中肌群 · 改善体态',
+    color: 'purple', biliSearch: '坐姿绳索划船背部教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="42" rx="4" fill="#7C3AED" opacity="0.75"/>
+        <rect x="24" y="38" width="14" height="28" rx="5" fill="#7C3AED" opacity="0.65"/>
+        <rect x="52" y="38" width="14" height="28" rx="5" fill="#7C3AED" opacity="0.65"/>
+        <rect x="36" y="72" width="18" height="22" rx="4" fill="#E5E7EB"/>
+        <rect x="27" y="90" width="16" height="30" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="90" width="16" height="30" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['菱形肌', '中斜方肌', '背阔肌中部'],
+      secondary: ['大圆肌', '肱二头肌'],
+      stabilizer: ['竖脊肌', '核心']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>坐稳，双腿微弯，握住绳索，背部挺直，轻微前倾' },
+      { text: '<strong>拉回：</strong>肘部贴近身体两侧，向腰部方向拉，不要向上拉' },
+      { text: '<strong>顶峰：</strong>两侧肩胛骨向中间夹紧，停留1秒，感受背部中间挤压' },
+      { text: '<strong>还原：</strong>缓慢放回，感受背部拉伸，上身可以轻微前倾随动作' }
+    ],
+    errors: [
+      '耸肩 —— 保持肩膀下沉，不要向上耸起',
+      '靠身体摇晃借力 —— 躯干保持相对稳定，幅度不要太大',
+      '手肘外张 —— 肘部保持贴近身体两侧向后拉'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '划回时呼气，夹背' },
+      { type: 'inhale', label: '吸气', desc: '还原时吸气' }
+    ]
+  },
+  'lateral-raise': {
+    title: '哑铃侧平举', subtitle: '主攻：三角肌中束 · 肩部线条',
+    color: 'purple', biliSearch: '哑铃侧平举三角肌教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <ellipse cx="22" cy="42" rx="10" ry="10" fill="#7C3AED" opacity="0.85"/>
+        <ellipse cx="68" cy="42" rx="10" ry="10" fill="#7C3AED" opacity="0.85"/>
+        <rect x="33" y="32" width="24" height="20" rx="4" fill="#E5E7EB"/>
+        <rect x="14" y="50" width="10" height="28" rx="4" fill="#A78BFA" opacity="0.6"/>
+        <rect x="66" y="50" width="10" height="28" rx="4" fill="#A78BFA" opacity="0.6"/>
+        <rect x="36" y="52" width="18" height="22" rx="4" fill="#E5E7EB"/>
+        <rect x="27" y="72" width="16" height="40" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="72" width="16" height="40" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['三角肌中束'],
+      secondary: ['三角肌前束', '斜方肌上束'],
+      stabilizer: ['核心', '冈上肌']
+    },
+    steps: [
+      { text: '<strong>握哑铃：</strong>双手握哑铃，垂放于身体两侧，手心朝向大腿' },
+      { text: '<strong>举起：</strong>手肘微弯，向两侧举起，小拇指稍高于大拇指（像在倒水）' },
+      { text: '<strong>高度：</strong>举至与肩膀平行（不要超过肩膀），停留0.5秒' },
+      { text: '<strong>下放：</strong>缓慢控制下放，2秒放回，保持控制感' }
+    ],
+    errors: [
+      '耸肩发力 —— 要用肩膀中间（三角肌）发力，不是斜方肌耸肩',
+      '甩重量 —— 重量宁轻勿重，4-6kg是很多女生的合适重量',
+      '手心朝上 —— 正确是小拇指略高，这样更好地孤立三角肌中束'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '举起时呼气' },
+      { type: 'inhale', label: '吸气', desc: '下放时吸气' }
+    ]
+  },
+  'shoulder-press': {
+    title: '哑铃推举', subtitle: '主攻：三角肌前束、中束',
+    color: 'purple', biliSearch: '坐姿哑铃推举肩部教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <ellipse cx="22" cy="42" rx="10" ry="10" fill="#7C3AED" opacity="0.9"/>
+        <ellipse cx="68" cy="42" rx="10" ry="10" fill="#7C3AED" opacity="0.9"/>
+        <rect x="33" y="32" width="24" height="20" rx="4" fill="#E5E7EB"/>
+        <rect x="12" y="50" width="10" height="22" rx="4" fill="#7C3AED" opacity="0.7"/>
+        <rect x="68" y="50" width="10" height="22" rx="4" fill="#7C3AED" opacity="0.7"/>
+        <rect x="36" y="52" width="18" height="22" rx="4" fill="#E5E7EB"/>
+        <rect x="27" y="72" width="16" height="40" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="72" width="16" height="40" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['三角肌前束', '三角肌中束'],
+      secondary: ['肱三头肌', '斜方肌'],
+      stabilizer: ['核心', '肩袖肌群']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>坐在有靠背的椅子上，双手握哑铃，手肘与肩同高，手心朝前' },
+      { text: '<strong>推举：</strong>向上推起哑铃，在头顶上方双哑铃靠拢但不碰触' },
+      { text: '<strong>顶部：</strong>手臂接近伸直但不锁死肘关节，停留0.5秒' },
+      { text: '<strong>下放：</strong>缓慢放回，控制重量，手肘不要低于肩膀' }
+    ],
+    errors: [
+      '腰部拱起 —— 背部靠稳椅背，核心收紧，不要为了抬高重量而拱腰',
+      '颈部前伸 —— 头保持中立，不要随着推举而前伸脖子',
+      '手肘太低下放 —— 下放时手肘保持与肩同高即可'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '推起时呼气' },
+      { type: 'inhale', label: '吸气', desc: '下放时吸气' }
+    ]
+  },
+  'shoulder-warmup': {
+    title: '肩部热身', subtitle: '激活肩袖 · 预防肩关节损伤',
+    color: 'purple', biliSearch: '肩部热身激活动作',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <ellipse cx="22" cy="40" rx="9" ry="9" fill="#A78BFA" opacity="0.8"/>
+        <ellipse cx="68" cy="40" rx="9" ry="9" fill="#A78BFA" opacity="0.8"/>
+        <rect x="33" y="32" width="24" height="20" rx="4" fill="#E5E7EB"/>
+        <rect x="27" y="70" width="16" height="40" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="70" width="16" height="40" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['肩袖肌群（冈上/下肌）'],
+      secondary: ['三角肌', '斜方肌'],
+      stabilizer: ['肩胛骨稳定肌群']
+    },
+    steps: [
+      { text: '<strong>手臂绕环：</strong>双臂伸直，先向前绕大圈10次，再向后绕10次' },
+      { text: '<strong>弹力带外旋：</strong>弹力带固定在低位，手肘弯曲90°夹紧身体' },
+      { text: '<strong>外旋动作：</strong>小臂向外旋转，像开门一样，保持肘部固定' },
+      { text: '<strong>范围：</strong>旋转范围45-60°即可，感受肩关节后侧激活' }
+    ],
+    errors: [
+      '手肘离开身体 —— 全程肘部贴住腰侧，只转小臂',
+      '绕环太快 —— 热身要缓慢，感受肩关节的活动范围'
+    ],
+    breath: [
+      { type: 'inhale', label: '吸气', desc: '自然呼吸即可' }
+    ]
+  },
+  'one-arm-row': {
+    title: '单臂哑铃划船', subtitle: '主攻：背阔肌 · 大圆肌',
+    color: 'purple', biliSearch: '单臂哑铃划船背阔肌教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="54" y="32" width="18" height="42" rx="6" fill="#7C3AED" opacity="0.85"/>
+        <rect x="33" y="32" width="24" height="42" rx="4" fill="#7C3AED" opacity="0.5"/>
+        <rect x="14" y="38" width="10" height="28" rx="4" fill="#E5E7EB"/>
+        <rect x="36" y="72" width="18" height="22" rx="4" fill="#E5E7EB"/>
+        <rect x="27" y="90" width="16" height="30" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="90" width="16" height="30" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['背阔肌', '大圆肌'],
+      secondary: ['菱形肌', '肱二头肌'],
+      stabilizer: ['竖脊肌', '核心']
+    },
+    steps: [
+      { text: '<strong>支撑：</strong>一侧膝盖和同侧手撑在长凳上，保持背部与地面平行' },
+      { text: '<strong>握哑铃：</strong>另一侧手握哑铃，自然下垂，肩膀不要耸起' },
+      { text: '<strong>划起：</strong>肘部引导向腰侧拉，感受背阔肌收缩' },
+      { text: '<strong>顶峰：</strong>拉到肘部超过背部，感受充分收缩，停留0.5秒' },
+      { text: '<strong>还原：</strong>缓慢放下，感受背阔肌被拉伸' }
+    ],
+    errors: [
+      '转动躯干借力 —— 核心收紧，保持躯干平行地面，只动手臂',
+      '手腕发力 —— 手只是钩子，用肘部和背部发力',
+      '重量太重 —— 宁可轻一点，感受肌肉才重要'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '划起时呼气' },
+      { type: 'inhale', label: '吸气', desc: '还原时吸气' }
+    ]
+  },
+  'plank': {
+    title: '平板支撑', subtitle: '主攻：腹横肌 · 全身核心稳定',
+    color: 'green', biliSearch: '平板支撑正确姿势教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/>
+        <rect x="30" y="48" width="30" height="22" rx="5" fill="#10B981" opacity="0.85"/>
+        <rect x="34" y="48" width="8" height="34" rx="3" fill="#10B981" opacity="0.6"/>
+        <rect x="48" y="48" width="8" height="34" rx="3" fill="#10B981" opacity="0.6"/>
+        <rect x="27" y="68" width="16" height="38" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="68" width="16" height="38" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['腹横肌（最深层）', '腹直肌'],
+      secondary: ['腹斜肌', '臀大肌'],
+      stabilizer: ['竖脊肌', '肩部', '大腿前侧']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>前臂支撑地面，肘部在肩膀正下方，脚尖撑地' },
+      { text: '<strong>身体：</strong>从头到脚跟保持一条直线，不要塌腰也不要撅屁股' },
+      { text: '<strong>核心：</strong>主动收紧腹部，想象肚脐向脊背方向收缩' },
+      { text: '<strong>臀部：</strong>略微夹紧臀部，防止骨盆下沉' },
+      { text: '<strong>呼吸：</strong>保持正常呼吸，不要屏气' }
+    ],
+    errors: [
+      '腰部塌陷 —— 收腹，用核心支撑，如果力竭可以从膝盖跪地版开始',
+      '屁股撅起 —— 身体要成直线，不要让臀部抬太高',
+      '憋气 —— 支撑时要保持正常呼吸，憋气会升高血压'
+    ],
+    breath: [
+      { type: 'hold', label: '持续', desc: '全程保持自然均匀呼吸' }
+    ]
+  },
+  'crunch': {
+    title: '仰卧卷腹', subtitle: '主攻：腹直肌上腹 · 马甲线',
+    color: 'green', biliSearch: '仰卧卷腹正确姿势腹肌教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/>
+        <rect x="34" y="48" width="10" height="36" rx="4" fill="#10B981" opacity="0.9"/>
+        <rect x="46" y="48" width="10" height="36" rx="4" fill="#10B981" opacity="0.9"/>
+        <rect x="27" y="82" width="16" height="36" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="82" width="16" height="36" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['腹直肌（上腹段）'],
+      secondary: ['腹斜肌辅助'],
+      stabilizer: ['髋屈肌', '腹横肌']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>仰卧，膝盖弯曲脚踩地，双手轻放在耳侧（不要抱头）' },
+      { text: '<strong>卷起：</strong>用腹部力量将肩胛骨离开地面，幅度不需要太大' },
+      { text: '<strong>顶部：</strong>感受腹部充分收缩，停留0.5-1秒' },
+      { text: '<strong>还原：</strong>缓慢下放，肩胛骨轻触地面后立即开始下一个' }
+    ],
+    errors: [
+      '猛力拉脖子 —— 手只是轻放耳侧，不要用手帮助抬头',
+      '做成仰卧起坐 —— 卷腹幅度很小，只需要肩胛骨离开地面',
+      '太快没有感受 —— 要慢，用力收缩腹部，每个3-4秒完成'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '卷起时用力呼气' },
+      { type: 'inhale', label: '吸气', desc: '还原时吸气' }
+    ]
+  },
+  'leg-raise': {
+    title: '仰卧举腿', subtitle: '主攻：腹直肌下腹 · 马甲线难点',
+    color: 'green', biliSearch: '仰卧举腿下腹肌教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/>
+        <rect x="34" y="62" width="10" height="28" rx="4" fill="#10B981" opacity="0.9"/>
+        <rect x="46" y="62" width="10" height="28" rx="4" fill="#10B981" opacity="0.9"/>
+        <rect x="27" y="88" width="16" height="32" rx="6" fill="#A78BFA" opacity="0.6"/>
+        <rect x="47" y="88" width="16" height="32" rx="6" fill="#A78BFA" opacity="0.6"/>
+      </svg>`,
+      primary: ['腹直肌（下腹段）'],
+      secondary: ['腹斜肌', '髋屈肌'],
+      stabilizer: ['腹横肌', '竖脊肌']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>仰卧，双腿伸直，双手放在身体两侧或略微垫在腰下' },
+      { text: '<strong>抬腿：</strong>保持腿伸直，向上抬至90°（垂直地面）' },
+      { text: '<strong>关键：</strong>全程腰部保持贴地！用腹部控制动作，不是靠甩腿' },
+      { text: '<strong>下放：</strong>缓慢放下，在腿离地5cm时停住，再开始下一个' }
+    ],
+    errors: [
+      '腰部拱起离地 —— 如果腰离地了，说明腿放得太低，调整范围',
+      '甩腿 —— 动作要有控制，下放2-3秒，上抬1-2秒',
+      '新手可以弯腿 —— 膝盖弯曲会减少难度，适合初学者过渡'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '抬腿时呼气' },
+      { type: 'inhale', label: '吸气', desc: '下放时吸气，腹部收紧' }
+    ]
+  },
+  'russian-twist': {
+    title: '俄罗斯转体', subtitle: '主攻：腹斜肌 · 腰线塑形',
+    color: 'green', biliSearch: '俄罗斯转体腹斜肌教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/>
+        <rect x="24" y="46" width="12" height="36" rx="4" fill="#10B981" opacity="0.85"/>
+        <rect x="54" y="46" width="12" height="36" rx="4" fill="#10B981" opacity="0.85"/>
+        <rect x="34" y="50" width="22" height="30" rx="4" fill="#10B981" opacity="0.5"/>
+        <rect x="27" y="80" width="16" height="36" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="80" width="16" height="36" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['腹外斜肌', '腹内斜肌'],
+      secondary: ['腹直肌', '髋屈肌'],
+      stabilizer: ['腹横肌', '竖脊肌']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>坐在地上，膝盖弯曲60°，上身后倾约45°' },
+      { text: '<strong>脚：</strong>初学者脚踩地，有基础后双脚离地悬空增加难度' },
+      { text: '<strong>转体：</strong>双手合十或握哑铃，向左右交替转动上身' },
+      { text: '<strong>感受：</strong>转动时感受腰侧（腹斜肌）的收缩，不是靠甩手' }
+    ],
+    errors: [
+      '只在甩手臂 —— 动作应由躯干主导，上身真实转动，不是摆手',
+      '速度太快 —— 慢下来，感受每次转体时侧腹的收缩',
+      '后背弓太多 —— 保持背部相对平直，不要过度圆背'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '转向一侧时呼气' },
+      { type: 'inhale', label: '吸气', desc: '转回中间时吸气' }
+    ]
+  },
+  'bench-press': {
+    title: '哑铃卧推', subtitle: '主攻：胸大肌 · 让胸部更挺拔',
+    color: 'green', biliSearch: '哑铃卧推胸部训练女生教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <ellipse cx="30" cy="48" rx="14" ry="12" fill="#10B981" opacity="0.85"/>
+        <ellipse cx="60" cy="48" rx="14" ry="12" fill="#10B981" opacity="0.85"/>
+        <rect x="33" y="36" width="24" height="18" rx="4" fill="#10B981" opacity="0.5"/>
+        <rect x="14" y="52" width="10" height="22" rx="4" fill="#A78BFA" opacity="0.6"/>
+        <rect x="66" y="52" width="10" height="22" rx="4" fill="#A78BFA" opacity="0.6"/>
+        <rect x="36" y="58" width="18" height="20" rx="4" fill="#E5E7EB"/>
+        <rect x="27" y="76" width="16" height="40" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="76" width="16" height="40" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['胸大肌（整体）'],
+      secondary: ['三角肌前束', '肱三头肌'],
+      stabilizer: ['肩袖', '前锯肌']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>仰卧在凳上，双手各握一哑铃，置于胸侧，手肘弯曲约90°' },
+      { text: '<strong>推起：</strong>双手向上推起，哑铃在胸部正上方，不要完全伸直锁死' },
+      { text: '<strong>顶峰：</strong>感受胸肌收缩，双哑铃可以靠近但不相撞' },
+      { text: '<strong>下放：</strong>缓慢放回，感受胸肌被拉伸，肘部约75-90°夹角' }
+    ],
+    errors: [
+      '手肘外展90° —— 手肘角度应约75°，不要完全打开，减少肩部压力',
+      '臀部离开凳子 —— 核心收紧，臀部保持贴凳',
+      '下放太快 —— 控制重量下放2秒，不要被重量"砸下去"'
+    ],
+    breath: [
+      { type: 'exhale', label: '呼气', desc: '推起时用力呼气' },
+      { type: 'inhale', label: '吸气', desc: '下放时慢慢吸气' }
+    ]
+  },
+  'fly': {
+    title: '哑铃飞鸟', subtitle: '主攻：胸大肌孤立塑形',
+    color: 'green', biliSearch: '哑铃飞鸟胸肌孤立教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/>
+        <ellipse cx="26" cy="50" rx="16" ry="10" fill="#10B981" opacity="0.9"/>
+        <ellipse cx="64" cy="50" rx="16" ry="10" fill="#10B981" opacity="0.9"/>
+        <rect x="33" y="36" width="24" height="20" rx="4" fill="#10B981" opacity="0.6"/>
+        <rect x="8" y="54" width="12" height="18" rx="4" fill="#A78BFA" opacity="0.5"/>
+        <rect x="70" y="54" width="12" height="18" rx="4" fill="#A78BFA" opacity="0.5"/>
+        <rect x="36" y="58" width="18" height="20" rx="4" fill="#E5E7EB"/>
+        <rect x="27" y="76" width="16" height="40" rx="6" fill="#E5E7EB"/>
+        <rect x="47" y="76" width="16" height="40" rx="6" fill="#E5E7EB"/>
+      </svg>`,
+      primary: ['胸大肌（内侧线条）'],
+      secondary: ['三角肌前束'],
+      stabilizer: ['肩袖', '核心']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>仰卧，双手各握哑铃向上举，手肘微弯（保持整个过程）' },
+      { text: '<strong>张开：</strong>双手向两侧打开，像拥抱一棵大树，感受胸部充分拉伸' },
+      { text: '<strong>范围：</strong>下放到上臂与地面平行或略低，感受拉伸后停0.5秒' },
+      { text: '<strong>合拢：</strong>用胸肌的力量将双手合回，想象"抱树"，在胸部上方合拢' }
+    ],
+    errors: [
+      '手肘完全伸直 —— 要全程保持手肘微弯约15-20°，减少肘关节压力',
+      '只是抬手臂 —— 要感受胸肌的收缩，不是三角肌的前举',
+      '重量太重 —— 飞鸟用轻重量高质量，胸肌感受比重量更重要'
+    ],
+    breath: [
+      { type: 'inhale', label: '吸气', desc: '张开时慢慢吸气' },
+      { type: 'exhale', label: '呼气', desc: '合拢时呼气' }
+    ]
+  }
+};
+
+// ========== FUNCTIONAL TRAINING GUIDE DATA ==========
+const funcGuideData = {
+  // === Phase 0: Core Training ===
+  'breath-90': {
+    title: '90/90腹式呼吸', subtitle: '目标：腹内压建立 · 膈肌训练',
+    color: 'teal', biliSearch: '90-90腹式呼吸核心训练',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/><rect x="30" y="48" width="30" height="28" rx="6" fill="#0D9488" opacity="0.7"/><circle cx="45" cy="62" r="8" fill="#0D9488" opacity="0.4"/><rect x="27" y="74" width="16" height="40" rx="6" fill="#E5E7EB"/><rect x="47" y="74" width="16" height="40" rx="6" fill="#E5E7EB"/><text x="45" y="72" text-anchor="middle" font-size="9" fill="#0D9488">360°</text></svg>`,
+      primary: ['膈肌', '腹横肌'],
+      secondary: ['腹斜肌', '盆底肌'],
+      stabilizer: ['腹部深层']
+    },
+    steps: [
+      { text: '<strong>准备：</strong>仰卧，脚踩在墙上，膝盖和髋部各弯90°' },
+      { text: '<strong>吸气（鼻）：</strong>用鼻子缓缓吸气4秒，感受腹部360°扩张——不只是肚子前面鼓起来，腰两侧和后背也要有扩张感' },
+      { text: '<strong>屏气：</strong>屏气2秒，保持腹内压力' },
+      { text: '<strong>呼气（嘴）：</strong>用嘴缓慢呼气6秒，感受腹部像被腰带收紧一样向中心收缩' }
+    ],
+    errors: ['只用前侧腹肌呼吸——想象腹部是一个气球，吸气时四面八方扩张', '耸肩辅助呼吸——双手放在肋骨两侧感知，只有腹部动', '呼吸太快——慢下来，吸4秒呼6秒'],
+    breath: [{ type: 'inhale', label: '鼻吸4秒', desc: '360°扩张腹部' }, { type: 'hold', label: '屏2秒', desc: '保持腹内压' }, { type: 'exhale', label: '嘴呼6秒', desc: '深层收紧腹部' }]
+  },
+  'deadbug': {
+    title: '死虫式', subtitle: '目标：抗伸展核心 · 深层稳定',
+    color: 'teal', biliSearch: '死虫式核心训练教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/><rect x="30" y="48" width="30" height="24" rx="5" fill="#0D9488" opacity="0.85"/><rect x="10" y="52" width="16" height="6" rx="3" fill="#A78BFA" opacity="0.6"/><rect x="64" y="52" width="16" height="6" rx="3" fill="#A78BFA" opacity="0.6"/><rect x="27" y="70" width="16" height="42" rx="6" fill="#E5E7EB"/><rect x="47" y="70" width="16" height="42" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['腹横肌', '腹直肌'],
+      secondary: ['腹斜肌', '髋屈肌'],
+      stabilizer: ['盆底肌']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>仰卧，四肢朝天，膝盖和髋各90°，手臂伸直朝上' },
+      { text: '<strong>关键：</strong>找到脊柱中立位——腰部与地面之间刚好能塞进一张纸的缝隙' },
+      { text: '<strong>下放：</strong>缓慢将右手和左脚同时向地面方向放低，全程保持核心收紧' },
+      { text: '<strong>返回：</strong>回到起始位置，换左手右脚——对侧配合' }
+    ],
+    errors: ['腰部拱起离开地面——如果腰离地了，说明超出了你的核心控制范围，减小幅度', '太快——越慢越难，越难越有效，每个放低动作做3-4秒', '脖子用力——头贴地面，下巴微收'],
+    breath: [{ type: 'exhale', label: '呼气', desc: '下放肢体时呼气' }, { type: 'inhale', label: '吸气', desc: '收回肢体时吸气' }]
+  },
+  'birddog': {
+    title: '鸟狗式', subtitle: '目标：对侧核心 · 脊柱稳定',
+    color: 'teal', biliSearch: '鸟狗式核心训练教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/><rect x="30" y="48" width="30" height="20" rx="4" fill="#0D9488" opacity="0.8"/><rect x="14" y="42" width="12" height="6" rx="3" fill="#A78BFA" opacity="0.7"/><rect x="64" y="42" width="12" height="6" rx="3" fill="#A78BFA" opacity="0.7"/><rect x="27" y="66" width="16" height="44" rx="6" fill="#E5E7EB"/><rect x="47" y="66" width="16" height="44" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['竖脊肌', '腹横肌'],
+      secondary: ['臀大肌', '三角肌后束'],
+      stabilizer: ['肩胛骨稳定肌']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>手脚跪姿，手在肩正下方，膝在髋正下方，背部平直如桌面' },
+      { text: '<strong>伸出：</strong>右手向前伸，左脚向后蹬，同时保持躯干完全不晃动' },
+      { text: '<strong>小测试：</strong>可以在腰上放一卷纸巾——如果纸巾掉下来了，说明你动了' },
+      { text: '<strong>返回：</strong>控制返回，换左手右脚' }
+    ],
+    errors: ['躯干旋转——核心要锁死，只有四肢在动', '脖子仰太高——眼睛看地面，保持颈部自然', '膝盖顶地太用力——垫一个软垫保护膝盖'],
+    breath: [{ type: 'exhale', label: '呼气', desc: '伸出时呼气' }, { type: 'inhale', label: '吸气', desc: '返回时吸气' }]
+  },
+  'side-plank': {
+    title: '侧桥', subtitle: '目标：抗侧屈 · 侧腹深层',
+    color: 'teal', biliSearch: '侧桥核心训练教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="16" rx="4" fill="#E5E7EB"/><rect x="24" y="44" width="14" height="36" rx="5" fill="#0D9488" opacity="0.9"/><rect x="52" y="44" width="14" height="36" rx="5" fill="#0D9488" opacity="0.5"/><rect x="27" y="78" width="16" height="38" rx="6" fill="#E5E7EB"/><rect x="47" y="78" width="16" height="38" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['腹斜肌', '腰方肌'],
+      secondary: ['臀中肌', '腹横肌'],
+      stabilizer: ['肩部稳定']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>侧卧，肘在肩正下方，前臂支撑，腿伸直叠放（或膝盖支地退阶）' },
+      { text: '<strong>抬起：</strong>髋部发力推离地面，身体从头到脚成一条直线' },
+      { text: '<strong>保持：</strong>保持15-30秒，感受侧腰深层肌肉灼烧感' },
+      { text: '<strong>换边：</strong>换另一侧同样时间' }
+    ],
+    errors: ['髋部下坠——从头到脚成直线，不要塌腰', '脖子缩起——头部延长和脊椎成一条线', '憋气——支撑时要保持均匀呼吸'],
+    breath: [{ type: 'hold', label: '保持', desc: '全程保持自然均匀呼吸，不要憋气' }]
+  },
+  'balloon': {
+    title: '仰卧吹气球', subtitle: '目标：腹内压进阶 · 膈肌训练',
+    color: 'teal', biliSearch: '吹气球核心训练腹内压',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="16" rx="4" fill="#E5E7EB"/><rect x="30" y="48" width="30" height="22" rx="5" fill="#0D9488" opacity="0.8"/><ellipse cx="45" cy="28" rx="6" ry="5" fill="#F87171" opacity="0.6"/><rect x="27" y="68" width="16" height="44" rx="6" fill="#E5E7EB"/><rect x="47" y="68" width="16" height="44" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['膈肌', '腹横肌'],
+      secondary: ['盆底肌', '腹斜肌'],
+      stabilizer: ['腹直肌']
+    },
+    steps: [
+      { text: '<strong>准备：</strong>仰卧脚踩墙90/90位，手里拿一个气球，舌尖顶上颚' },
+      { text: '<strong>吸气：</strong>用鼻子吸气至腹部360°膨胀' },
+      { text: '<strong>吹气：</strong>咬住气球口，用腹部的力量把气缓慢吹入气球，注意——不是用嘴吹，是用腹部的力量把气"挤"出来' },
+      { text: '<strong>感受：</strong>吹气时深层腹部持续收紧，感觉像腰围被收紧变小' }
+    ],
+    errors: ['用脸颊鼓气——应该用深腹发力挤出空气，脸颊应该放松', '只吹几秒——尽量把一口气慢慢吹完，持续6-8秒', '仰头——头部保持中立位，下巴微收'],
+    breath: [{ type: 'inhale', label: '鼻吸', desc: '腹部360°扩张' }, { type: 'exhale', label: '嘴吹气球', desc: '深腹发力，缓慢持续6-8秒' }]
+  },
+  'pallof': {
+    title: '跪姿Pallof Press', subtitle: '目标：抗旋转 · 腹斜肌深层',
+    color: 'teal', biliSearch: 'Pallof-Press抗旋转核心训练',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="18" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="16" rx="4" fill="#E5E7EB"/><rect x="22" y="44" width="12" height="38" rx="4" fill="#0D9488" opacity="0.85"/><rect x="56" y="44" width="12" height="38" rx="4" fill="#0D9488" opacity="0.85"/><rect x="30" y="48" width="30" height="30" rx="5" fill="#0D9488" opacity="0.6"/><rect x="30" y="76" width="14" height="38" rx="5" fill="#E5E7EB"/><rect x="46" y="76" width="14" height="38" rx="5" fill="#E5E7EB"/></svg>`,
+      primary: ['腹外斜肌', '腹内斜肌'],
+      secondary: ['腹横肌', '臀大肌'],
+      stabilizer: ['肩部', '髋部']
+    },
+    steps: [
+      { text: '<strong>设置：</strong>跪姿侧对绳索/弹力带固定点，手柄与胸齐高' },
+      { text: '<strong>握把：</strong>双手握住手柄置于胸前正中' },
+      { text: '<strong>推出：</strong>缓慢向前推出手柄，对抗绳索向一侧旋转的拉力' },
+      { text: '<strong>保持：</strong>在最远处保持3-5秒，躯干不能旋转——这就是「抗旋转」训练' }
+    ],
+    errors: ['手臂发力对抗——你的任务是「不让躯干转动」，不是用力推手柄', '憋气——保持正常呼吸，呼吸时核心也要收紧', '塌腰——跪姿时收紧臀部，骨盆保持中立'],
+    breath: [{ type: 'inhale', label: '吸气', desc: '准备时吸气' }, { type: 'exhale', label: '呼气', desc: '推出时呼气，核心收紧' }, { type: 'hold', label: '保持', desc: '最远处保持，自然呼吸' }]
+  },
+
+  // === Phase 1: Joint Mobility ===
+  'suboccipital': {
+    title: '枕下肌群释放', subtitle: '目标：缓解头痛 · 颈部深层放松',
+    color: 'amber', biliSearch: '枕下肌群按摩放松头痛',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="14" ry="16" fill="#E5E7EB"/><circle cx="40" cy="28" r="6" fill="#F59E0B" opacity="0.8"/><circle cx="50" cy="28" r="6" fill="#F59E0B" opacity="0.8"/><rect x="33" y="34" width="24" height="18" rx="4" fill="#E5E7EB"/><rect x="27" y="50" width="16" height="44" rx="6" fill="#E5E7EB"/><rect x="47" y="50" width="16" height="44" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['枕下肌群'],
+      secondary: ['斜方肌上束'],
+      stabilizer: ['头夹肌']
+    },
+    steps: [
+      { text: '<strong>准备：</strong>仰卧，将两个网球用袜子绑在一起（像一个花生），放在后脑勺下方枕骨位置' },
+      { text: '<strong>定位：</strong>网球应该在颅骨底部中央凹陷处，不是什么硬的地方，偏下一点' },
+      { text: '<strong>放松：</strong>让头完全放松压在球上，感受重力的按摩' },
+      { text: '<strong>点头：</strong>轻轻做「是的」的点头动作，幅度很小——像用下巴在脖子上画小弧线' }
+    ],
+    errors: ['球放在颈椎上——球应该在颅骨和颈椎交界处，不是在脖子中间', '用力太大——头部自然重量就够，不需要额外加力', '动作太大——仅需轻微点头的幅度'],
+    breath: [{ type: 'inhale', label: '鼻吸', desc: '缓慢吸气，放松全身' }, { type: 'exhale', label: '嘴呼', desc: '慢慢呼气，感受颈后肌肉进一步沉入球面' }]
+  },
+  'cat-cow': {
+    title: '猫牛式', subtitle: '目标：脊柱逐节活动 · 缓解僵硬',
+    color: 'amber', biliSearch: '猫牛式脊柱活动训练',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="30" width="24" height="22" rx="5" fill="#E5E7EB"/><rect x="28" y="52" width="34" height="14" rx="5" fill="#F59E0B" opacity="0.7"/><rect x="27" y="64" width="16" height="42" rx="6" fill="#E5E7EB"/><rect x="47" y="64" width="16" height="42" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['脊柱全段'],
+      secondary: ['竖脊肌', '腹直肌'],
+      stabilizer: ['肩胛骨', '骨盆']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>手脚跪姿，手在肩正下方，膝在髋正下方' },
+      { text: '<strong>牛式（吸气）：</strong>抬头、塌腰、尾骨上翘——感受脊柱向前弯曲，肚子下沉' },
+      { text: '<strong>猫式（呼气）：</strong>弓背、低头、尾骨内卷——想象把肚脐用绳子向上拉，背部拱成一座桥' },
+      { text: '<strong>节奏：</strong>慢！每个动作做5-8秒，不是一个呼吸就做完，要感受每一节椎骨都在动' }
+    ],
+    errors: ['只动腰不动脖子——颈椎也要一起参与弓起和抬头', '太快——猫牛式不是有氧运动，是脊柱的慢速逐节活动', '手肘锁死——手肘保持微弯'],
+    breath: [{ type: 'inhale', label: '吸气', desc: '抬头塌腰（牛式）' }, { type: 'exhale', label: '呼气', desc: '弓背低头（猫式）' }]
+  },
+  'chest-stretch': {
+    title: '胸小肌+上斜方肌伸展', subtitle: '目标：打开前侧胸部 · 肩颈放松',
+    color: 'amber', biliSearch: '胸小肌拉伸上斜方肌伸展',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><ellipse cx="28" cy="42" rx="14" ry="10" fill="#F59E0B" opacity="0.75"/><ellipse cx="62" cy="42" rx="14" ry="10" fill="#F59E0B" opacity="0.75"/><rect x="33" y="34" width="24" height="18" rx="4" fill="#E5E7EB"/><rect x="27" y="56" width="16" height="44" rx="6" fill="#E5E7EB"/><rect x="47" y="56" width="16" height="44" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['胸小肌', '胸大肌'],
+      secondary: ['上斜方肌', '胸锁乳突肌'],
+      stabilizer: ['肩胛骨']
+    },
+    steps: [
+      { text: '<strong>门框拉伸：</strong>站进门框，双手扶住门框，小臂贴在门框上' },
+      { text: '<strong>前倾：</strong>身体缓慢前倾，感受胸部前侧和肩膀前侧的拉伸感' },
+      { text: '<strong>侧头拉伸：</strong>一手轻按头顶侧方，将头轻轻拉向一侧，感觉对侧颈部被拉伸' },
+      { text: '<strong>保持：</strong>每个位置保持20-30秒，不要弹震！静态拉长' }
+    ],
+    errors: ['拉伸太猛——不是比谁能拉到最远，是找「中度拉紧」的感觉保持', '憋气——拉伸时深长呼吸帮助肌肉放松', '耸肩——拉伸时保持肩膀自然下沉'],
+    breath: [{ type: 'inhale', label: '吸气', desc: '拉伸起始吸气' }, { type: 'exhale', label: '缓慢呼', desc: '随着呼气进一步放松进入拉伸' }]
+  },
+  't-spine': {
+    title: '胸椎旋转', subtitle: '目标：胸椎活动度 · 改善圆肩',
+    color: 'teal', biliSearch: '胸椎旋转活动度训练',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="30" width="24" height="28" rx="5" fill="#0D9488" opacity="0.75"/><rect x="10" y="44" width="14" height="6" rx="3" fill="#A78BFA" opacity="0.6"/><rect x="66" y="44" width="14" height="6" rx="3" fill="#A78BFA" opacity="0.6"/><rect x="27" y="56" width="16" height="42" rx="6" fill="#E5E7EB"/><rect x="47" y="56" width="16" height="42" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['胸椎'],
+      secondary: ['肩胛骨', '菱形肌'],
+      stabilizer: ['腰椎（保持不动）']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>侧卧，膝盖弯曲叠放，双手前伸并拢' },
+      { text: '<strong>打开：</strong>上方手臂缓缓向身后打开，头部跟随手臂转动' },
+      { text: '<strong>关键：</strong>膝盖保持压在一起不动——旋转只发生在胸椎，腰椎不参与' },
+      { text: '<strong>极限处：</strong>在活动范围极限处停3-5秒，深呼吸' }
+    ],
+    errors: ['膝盖抬起——下面的膝盖要保持贴地，防止腰椎代偿旋转', '腰椎跟着转——把注意力放在中背部旋转', '头不动——眼睛要跟随手臂一起转'],
+    breath: [{ type: 'inhale', label: '吸气', desc: '手臂打开时吸气' }, { type: 'exhale', label: '呼气', desc: '在极限处缓慢呼气放松' }]
+  },
+  'wall-slide': {
+    title: '肩胛骨滑墙', subtitle: '目标：肩胛骨上回旋 · 过顶活动度',
+    color: 'teal', biliSearch: '肩胛骨滑墙训练教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><ellipse cx="22" cy="42" rx="10" ry="10" fill="#0D9488" opacity="0.7"/><ellipse cx="68" cy="42" rx="10" ry="10" fill="#0D9488" opacity="0.7"/><rect x="33" y="34" width="24" height="16" rx="4" fill="#E5E7EB"/><rect x="12" y="52" width="10" height="24" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="68" y="52" width="10" height="24" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="27" y="56" width="16" height="42" rx="6" fill="#E5E7EB"/><rect x="47" y="56" width="16" height="42" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['前锯肌', '斜方肌下束'],
+      secondary: ['三角肌', '肩袖'],
+      stabilizer: ['核心']
+    },
+    steps: [
+      { text: '<strong>靠墙：</strong>脚跟距墙15cm，臀部、上背、后脑勺都贴墙' },
+      { text: '<strong>手臂：</strong>双手背贴墙，屈肘90°，手背、肘、肩都贴墙' },
+      { text: '<strong>上滑：</strong>缓慢将手臂沿墙上滑，像举手投降——保持所有接触点贴墙' },
+      { text: '<strong>标志：</strong>如果你能顺利将手臂完全举过头顶而腰部不拱起、手臂不离开墙，说明肩胛骨活动度良好' }
+    ],
+    errors: ['腰拱起——如果手臂上不去，宁可在低处保持标准，不要拱腰代偿', '手臂离开墙——手臂全程贴墙是标准动作的核心', '低头——后脑勺要贴墙'],
+    breath: [{ type: 'exhale', label: '呼气', desc: '上滑时呼气' }, { type: 'inhale', label: '吸气', desc: '下滑时吸气' }]
+  },
+  'bear-crawl': {
+    title: '前锯肌熊爬', subtitle: '目标：前锯肌激活 · 肩胛骨稳定',
+    color: 'teal', biliSearch: '熊爬前锯肌训练教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><ellipse cx="22" cy="42" rx="10" ry="10" fill="#0D9488" opacity="0.7"/><ellipse cx="68" cy="42" rx="10" ry="10" fill="#0D9488" opacity="0.7"/><rect x="33" y="34" width="24" height="20" rx="4" fill="#E5E7EB"/><rect x="12" y="52" width="10" height="24" rx="4" fill="#E5E7EB"/><rect x="68" y="52" width="10" height="24" rx="4" fill="#E5E7EB"/><rect x="27" y="56" width="16" height="42" rx="6" fill="#E5E7EB"/><rect x="47" y="56" width="16" height="42" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['前锯肌'],
+      secondary: ['核心', '肩胛骨稳定肌'],
+      stabilizer: ['三角肌', '臀大肌']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>手脚四点支撑，膝盖弯曲离地3-5cm，背部与地面平行' },
+      { text: '<strong>前爬：</strong>左手+右脚前进一小步→右手+左脚一小步，像熊一样缓慢前行' },
+      { text: '<strong>保持：</strong>膝盖始终离地，核心全程收紧，肩膀不要耸起' },
+      { text: '<strong>距离：</strong>向前爬5-8步，再向后倒退5-8步' }
+    ],
+    errors: ['膝盖落地——离地3-5cm是核心动作难度所在', '屁股撅太高——背部保持与地面平行', '步伐太大——小步慢行，保持控制'],
+    breath: [{ type: 'hold', label: '自然呼吸', desc: '全程保持自然均匀呼吸，不要憋气' }]
+  },
+  'hip-cars': {
+    title: '髋关节CARs', subtitle: '目标：髋关节囊全方位活动度',
+    color: 'teal', biliSearch: '髋关节CARs活动度训练',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="30" width="24" height="18" rx="4" fill="#E5E7EB"/><ellipse cx="45" cy="58" rx="18" ry="14" fill="#0D9488" opacity="0.7"/><circle cx="45" cy="70" r="14" fill="#0D9488" opacity="0.35"/><rect x="27" y="76" width="16" height="40" rx="6" fill="#E5E7EB"/><rect x="47" y="76" width="16" height="40" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['髋关节囊'],
+      secondary: ['臀中肌', '髋屈肌'],
+      stabilizer: ['支撑腿稳定']
+    },
+    steps: [
+      { text: '<strong>站立：</strong>单腿站立，手扶墙保持平衡' },
+      { text: '<strong>屈膝抬腿：</strong>把活动腿的膝盖抬高到与髋同高' },
+      { text: '<strong>画圈：</strong>膝盖在空中向外、向后、向下的最大范围画圆圈——这不是一个小圈，是用你的最大活动范围画圈' },
+      { text: '<strong>换方向：</strong>顺时针5圈后换逆时针5圈，然后换腿' }
+    ],
+    errors: ['支撑腿膝盖锁死——保持微弯', '骨盆晃动——核心锁住骨盆，只有髋关节在动', '圈太小——追求的是活动范围的最大化'],
+    breath: [{ type: 'hold', label: '自然呼吸', desc: '保持核心支撑，均匀呼吸' }]
+  },
+  'rotator-cuff': {
+    title: '弹力带肩袖强化', subtitle: '目标：冈上/冈下肌 · 预防肩伤',
+    color: 'teal', biliSearch: '弹力带肩袖强化训练',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><ellipse cx="20" cy="40" rx="8" ry="8" fill="#0D9488" opacity="0.85"/><ellipse cx="70" cy="40" rx="8" ry="8" fill="#0D9488" opacity="0.85"/><rect x="33" y="34" width="24" height="16" rx="4" fill="#E5E7EB"/><rect x="14" y="50" width="8" height="22" rx="3" fill="#A78BFA" opacity="0.7"/><rect x="68" y="50" width="8" height="22" rx="3" fill="#A78BFA" opacity="0.7"/><rect x="27" y="56" width="16" height="44" rx="6" fill="#E5E7EB"/><rect x="47" y="56" width="16" height="44" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['冈下肌', '小圆肌'],
+      secondary: ['冈上肌', '三角肌后束'],
+      stabilizer: ['肩胛骨稳定']
+    },
+    steps: [
+      { text: '<strong>设置：</strong>弹力带固定在与肘同高的位置，侧身站立，外侧手持弹力带' },
+      { text: '<strong>起始：</strong>手肘弯曲90°紧紧夹在身体侧面，小臂指向前方' },
+      { text: '<strong>外旋：</strong>保持肘部紧贴身体，小臂向外旋转，像开一扇门' },
+      { text: '<strong>关键：</strong>旋转的不是手腕，是整个小臂以肘为轴向外旋，感受肩关节后侧发力' }
+    ],
+    errors: ['手肘离开身体——全程手肘贴紧腰侧，可以夹一条毛巾来检测', '旋转手腕代偿——是小臂外旋，不是转手腕', '弹力带太重——宁轻勿重，感受肩袖肌群发力'],
+    breath: [{ type: 'exhale', label: '呼气', desc: '外旋时呼气' }, { type: 'inhale', label: '吸气', desc: '返回时吸气' }]
+  },
+  'wall-angel': {
+    title: '墙上天使', subtitle: '目标：肩胛骨多向控制 · 改善圆肩',
+    color: 'teal', biliSearch: '墙上天使训练教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><ellipse cx="18" cy="42" rx="9" ry="9" fill="#0D9488" opacity="0.7"/><ellipse cx="72" cy="42" rx="9" ry="9" fill="#0D9488" opacity="0.7"/><rect x="33" y="34" width="24" height="16" rx="4" fill="#E5E7EB"/><rect x="6" y="52" width="12" height="20" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="72" y="52" width="12" height="20" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="27" y="56" width="16" height="44" rx="6" fill="#E5E7EB"/><rect x="47" y="56" width="16" height="44" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['斜方肌下束', '菱形肌'],
+      secondary: ['前锯肌', '肩袖'],
+      stabilizer: ['核心']
+    },
+    steps: [
+      { text: '<strong>靠墙：</strong>脚跟离墙15cm，臀部、上背、后脑勺贴墙' },
+      { text: '<strong>起始：</strong>双手手背、肘关节、手腕全部贴墙，屈肘90°呈"投降位"' },
+      { text: '<strong>下滑：</strong>保持所有接触点贴墙，将手臂沿墙面缓缓下滑，肘部夹向身体两侧' },
+      { text: '<strong>上滑：</strong>再缓缓上滑回到投降位，肘部尽量不要离开墙' }
+    ],
+    errors: ['腰拱——保持骨盆后倾让腰贴墙', '手臂离墙——这是最重要的标准，宁可不做全幅度也不要手臂离墙', '耸肩——全程保持肩膀下沉'],
+    breath: [{ type: 'exhale', label: '呼气', desc: '下滑时呼气' }, { type: 'inhale', label: '吸气', desc: '上滑时吸气' }]
+  },
+
+  // === Phase 2: Movement Pattern ===
+  'goblet-squat': {
+    title: '高脚杯深蹲', subtitle: '目标：蹲模式重建 · 躯干直立',
+    color: 'teal', biliSearch: '高脚杯深蹲教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/><ellipse cx="45" cy="60" rx="20" ry="16" fill="#0D9488" opacity="0.8"/><rect x="26" y="72" width="16" height="40" rx="6" fill="#0D9488" opacity="0.75"/><rect x="48" y="72" width="16" height="40" rx="6" fill="#0D9488" opacity="0.75"/><rect x="28" y="110" width="14" height="20" rx="5" fill="#E5E7EB"/><rect x="48" y="110" width="14" height="20" rx="5" fill="#E5E7EB"/></svg>`,
+      primary: ['股四头肌', '臀大肌'],
+      secondary: ['核心', '腘绳肌'],
+      stabilizer: ['肩胛骨', '小腿']
+    },
+    steps: [
+      { text: '<strong>握法：</strong>双手捧住哑铃一端，像端一个高脚杯，哑铃紧贴胸前' },
+      { text: '<strong>站姿：</strong>双脚与肩同宽，脚尖微微朝外，挺胸抬头' },
+      { text: '<strong>下蹲：</strong>肘部在膝盖内侧往下走——这天然纠正膝盖内扣' },
+      { text: '<strong>底位：</strong>肘部轻轻触碰膝盖内侧，然后用脚后跟蹬地站起' }
+    ],
+    errors: ['哑铃离胸太远——保持哑铃全程贴胸，这点是躯干直立的保障', '上半身前倾——前胸贴哑铃，哑铃就是你的"校准仪"', '膝盖内扣——肘部在膝盖内侧向下推，天然防内扣'],
+    breath: [{ type: 'inhale', label: '吸气', desc: '下蹲时吸气' }, { type: 'exhale', label: '呼气', desc: '起身时呼气' }]
+  },
+  'single-leg-rdl': {
+    title: '单腿硬拉', subtitle: '目标：髋铰链+单腿平衡',
+    color: 'teal', biliSearch: '单腿硬拉教学女生',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="30" width="24" height="18" rx="4" fill="#E5E7EB"/><ellipse cx="45" cy="58" rx="16" ry="12" fill="#0D9488" opacity="0.8"/><rect x="29" y="68" width="14" height="28" rx="5" fill="#0D9488" opacity="0.85"/><rect x="47" y="68" width="14" height="28" rx="5" fill="#E5E7EB"/><rect x="30" y="96" width="13" height="24" rx="5" fill="#0D9488" opacity="0.7"/><rect x="47" y="96" width="13" height="24" rx="5" fill="#E5E7EB"/></svg>`,
+      primary: ['腘绳肌', '臀大肌'],
+      secondary: ['臀中肌（支撑腿）', '竖脊肌'],
+      stabilizer: ['脚踝稳定', '核心']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>单腿站立，对侧手握哑铃，微弯支撑腿' },
+      { text: '<strong>后伸：</strong>后腿向后伸出，上身前倾——不是弯腰，是髋部像门轴一样向后转' },
+      { text: '<strong>目标：</strong>上身与后腿形成一条直线，与地面平行' },
+      { text: '<strong>返回：</strong>臀部发力推回站立位' }
+    ],
+    errors: ['弯腰——想象头顶到后脚跟是一根棍子，只能绕髋关节转动', '支撑膝盖内扣——主动向外撑膝盖', '晃动太大——眼睛盯住地面一个固定点'],
+    breath: [{ type: 'inhale', label: '吸气', desc: '前倾时吸气' }, { type: 'exhale', label: '呼气', desc: '站起时呼气' }]
+  },
+  'pushup': {
+    title: '俯卧撑退阶/进阶', subtitle: '目标：推模式重建 · 核心联动推',
+    color: 'teal', biliSearch: '俯卧撑进阶训练女生教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><ellipse cx="28" cy="46" rx="14" ry="12" fill="#0D9488" opacity="0.8"/><ellipse cx="62" cy="46" rx="14" ry="12" fill="#0D9488" opacity="0.8"/><rect x="33" y="32" width="24" height="18" rx="4" fill="#0D9488" opacity="0.6"/><rect x="12" y="56" width="12" height="20" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="66" y="56" width="12" height="20" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="27" y="56" width="16" height="42" rx="6" fill="#E5E7EB"/><rect x="47" y="56" width="16" height="42" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['胸大肌', '三角肌前束'],
+      secondary: ['肱三头肌', '核心'],
+      stabilizer: ['前锯肌']
+    },
+    steps: [
+      { text: '<strong>退阶（跪姿）：</strong>手在肩正下方，膝盖跪地——适合初学者建立信心' },
+      { text: '<strong>标准：</strong>脚尖撑地，全身绷紧如一块板——大臂与躯干夹角约45°' },
+      { text: '<strong>下放：</strong>身体作为整体下降，核心收紧不塌腰，胸部轻触地面' },
+      { text: '<strong>推起：</strong>全身一起推起，不要头部先起或屁股先起' }
+    ],
+    errors: ['肘部打太开（90°）——跟身体夹角45°左右，减少肩部压力', '塌腰——收紧腹部+夹臀部，身体像一块板', '头下垂或仰起——保持颈椎自然，眼睛看地面'],
+    breath: [{ type: 'inhale', label: '吸气', desc: '下放时吸气' }, { type: 'exhale', label: '呼气', desc: '推起时呼气' }]
+  },
+  'band-row': {
+    title: '弹力带划船', subtitle: '目标：拉模式重建 · 背链激活',
+    color: 'teal', biliSearch: '弹力带划船训练教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="30" width="24" height="42" rx="4" fill="#0D9488" opacity="0.75"/><rect x="20" y="36" width="16" height="30" rx="5" fill="#0D9488" opacity="0.6"/><rect x="54" y="36" width="16" height="30" rx="5" fill="#0D9488" opacity="0.6"/><rect x="27" y="72" width="16" height="40" rx="6" fill="#E5E7EB"/><rect x="47" y="72" width="16" height="40" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['菱形肌', '背阔肌'],
+      secondary: ['三角肌后束', '肱二头肌'],
+      stabilizer: ['核心', '竖脊肌']
+    },
+    steps: [
+      { text: '<strong>设置：</strong>双脚踩住弹力带中部，与肩同宽，抓住弹力带两端' },
+      { text: '<strong>起始：</strong>髋部后推，上身微前倾，背部挺直，手臂自然下垂' },
+      { text: '<strong>划回：</strong>肘部贴近身体两侧向后拉，感受背部中间挤压' },
+      { text: '<strong>顶峰：</strong>肩胛骨用力向中间夹，停留1秒' }
+    ],
+    errors: ['手比肘先拉——想象手只是钩子，用肘部带动拉', '站太直——髋部要后推，让身体微前倾', '拉太高——弹力带往腰部方向拉，不是往胸部以上'],
+    breath: [{ type: 'exhale', label: '呼气', desc: '拉回时呼气，夹背' }, { type: 'inhale', label: '吸气', desc: '还原时吸气' }]
+  },
+  'tgu': {
+    title: '土耳其起立（减负版）', subtitle: '目标：全身动力链整合',
+    color: 'teal', biliSearch: '土耳其起立教学分解',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="20" rx="4" fill="#E5E7EB"/><rect x="28" y="50" width="34" height="22" rx="5" fill="#0D9488" opacity="0.8"/><rect x="14" y="38" width="10" height="18" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="66" y="38" width="10" height="18" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="27" y="70" width="16" height="42" rx="6" fill="#E5E7EB"/><rect x="47" y="70" width="16" height="42" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['全身'],
+      secondary: ['肩髋联锁', '核心'],
+      stabilizer: ['肩胛/髋稳定']
+    },
+    steps: [
+      { text: '<strong>减负版：</strong>先不拿任何重量（或用矿泉水瓶/轻哑铃），纯练习动作模式' },
+      { text: '<strong>第1步：</strong>仰卧→肘支撑→手支撑（一侧）' },
+      { text: '<strong>第2步：</strong>手支撑→桥式（髋推高）→后腿穿过→单膝跪地' },
+      { text: '<strong>第3步：</strong>单膝跪地→站立→再逆序返回地面' },
+      { text: '<strong>注意：</strong>这是一个复杂的复合动作，每个阶段都要完美精确，先分解后整合' }
+    ],
+    errors: ['急——这个动作的价值在于每个分解阶段的质量，不是完成速度', '肩膀不稳——支撑肩膀始终锁定', '不按阶段练——先练好每个分解阶段，再串联'],
+    breath: [{ type: 'hold', label: '呼吸', desc: '移动前深吸气，每个阶段移动时屏气（保护脊柱），到位后呼吸' }]
+  },
+  'oh-squat': {
+    title: '过头深蹲', subtitle: '目标：肩髋联锁终极检验',
+    color: 'teal', biliSearch: '过头深蹲动作筛查教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="16" rx="4" fill="#E5E7EB"/><ellipse cx="45" cy="60" rx="18" ry="14" fill="#0D9488" opacity="0.75"/><rect x="12" y="50" width="10" height="30" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="68" y="50" width="10" height="30" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="26" y="72" width="16" height="40" rx="6" fill="#0D9488" opacity="0.7"/><rect x="48" y="72" width="16" height="40" rx="6" fill="#0D9488" opacity="0.7"/></svg>`,
+      primary: ['全身动力链'],
+      secondary: ['肩关节活动度', '髋关节活动度'],
+      stabilizer: ['核心', '胸椎']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>双手举棍子（或扫帚杆、空手）在头顶正上方，双臂完全伸直' },
+      { text: '<strong>关键对齐：</strong>从侧面看，棍子应该在脚掌中心、膝、髋、肩、耳的正上方一条线' },
+      { text: '<strong>深蹲：</strong>保持棍子在这条线上，缓慢下蹲——棍子如果往前移说明胸椎活动度不足' },
+      { text: '<strong>诊断：</strong>如果你蹲不下去、棍子前移、腰拱起来——说明肩/髋/核心链存在问题，这个动作本身就是最好的筛查工具' }
+    ],
+    errors: ['棍子前移——肩关节过顶活动度不足，先训练肩胛骨滑墙', '腰拱——核心收紧，保持骨盆中立', '脚跟离地——脚踝活动度限制，可在脚跟垫小板'],
+    breath: [{ type: 'inhale', label: '吸气', desc: '下蹲时吸气' }, { type: 'exhale', label: '呼气', desc: '起身时呼气' }]
+  },
+
+  // === Phase 3: Kinetic Chain ===
+  'farmer-walk': {
+    title: '农夫行走', subtitle: '目标：负重抗侧屈 · 抓握+核心',
+    color: 'teal', biliSearch: '农夫行走训练教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/><rect x="30" y="48" width="30" height="20" rx="4" fill="#0D9488" opacity="0.8"/><rect x="16" y="56" width="10" height="28" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="64" y="56" width="10" height="28" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="27" y="66" width="16" height="44" rx="6" fill="#E5E7EB"/><rect x="47" y="66" width="16" height="44" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['核心（抗侧屈）', '前臂抓握'],
+      secondary: ['斜方肌', '臀中肌'],
+      stabilizer: ['肩胛骨', '全身']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>双手各握哑铃，肩胛骨向后下沉，挺胸收腹' },
+      { text: '<strong>行走：</strong>以小步幅正常行走，不要摇晃，身体保持直立' },
+      { text: '<strong>核心：</strong>全程核心收紧——如果有人侧推你，你应该无法被推弯' },
+      { text: '<strong>距离：</strong>走15-30米或30-60秒为一组' }
+    ],
+    errors: ['身体侧倾——大重量下容易向一边倒，核心锁死', '耸肩——肩胛骨保持下沉，不要让哑铃把肩膀拉下去', '步伐太大——小步正常走，不要大跨步'],
+    breath: [{ type: 'hold', label: '瓦氏呼吸', desc: '行走前深吸一口气在腹部，像给核心打气，然后保持核心腹压走路' }]
+  },
+  'med-ball': {
+    title: '药球旋转投掷', subtitle: '目标：旋转爆发 · 核心传导',
+    color: 'teal', biliSearch: '药球旋转投掷训练教学',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="34" width="24" height="16" rx="4" fill="#E5E7EB"/><rect x="22" y="46" width="12" height="36" rx="4" fill="#0D9488" opacity="0.85"/><rect x="56" y="46" width="12" height="36" rx="4" fill="#0D9488" opacity="0.85"/><ellipse cx="55" cy="60" rx="8" ry="8" fill="#F87171" opacity="0.7"/><rect x="27" y="66" width="16" height="44" rx="6" fill="#E5E7EB"/><rect x="47" y="66" width="16" height="44" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['腹斜肌', '髋部旋转'],
+      secondary: ['臀大肌', '背阔肌'],
+      stabilizer: ['下肢稳定']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>侧身站在墙前1-2米，双手持药球于后腿侧腰间' },
+      { text: '<strong>蓄力：</strong>后脚蹬地→髋部转动→躯干旋转→手臂甩出——力量从地面传导' },
+      { text: '<strong>投掷：</strong>将球向前方墙上旋转爆发投出，力量来源是地面→腿→髋→核心→手' },
+      { text: '<strong>接球：</strong>接住反弹球，回到起始位置重复' }
+    ],
+    errors: ['只用手臂甩——力量必须从脚→髋→躯干→手臂传导', '前脚先蹬地——后脚先蹬地，像棒球击球一样', '膝盖内扣——后腿膝盖保持外撑'],
+    breath: [{ type: 'exhale', label: '爆发呼气', desc: '投掷瞬间用力呼气' }, { type: 'inhale', label: '回归吸气', desc: '准备下一次时吸气' }]
+  },
+  'box-jump': {
+    title: '跳箱/跳远', subtitle: '目标：下肢爆发力 · 落地缓冲',
+    color: 'teal', biliSearch: '跳箱训练教学女生初学者',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="16" rx="4" fill="#E5E7EB"/><ellipse cx="45" cy="60" rx="18" ry="14" fill="#0D9488" opacity="0.8"/><rect x="26" y="72" width="16" height="36" rx="6" fill="#0D9488" opacity="0.85"/><rect x="48" y="72" width="16" height="36" rx="6" fill="#0D9488" opacity="0.85"/><rect x="28" y="108" width="14" height="22" rx="5" fill="#E5E7EB"/><rect x="48" y="108" width="14" height="22" rx="5" fill="#E5E7EB"/></svg>`,
+      primary: ['臀大肌', '股四头肌'],
+      secondary: ['腘绳肌', '小腿'],
+      stabilizer: ['核心', '膝盖缓冲']
+    },
+    steps: [
+      { text: '<strong>选择高度：</strong>初学者从30-45cm的箱子或台阶开始，重点是安全' },
+      { text: '<strong>站位：</strong>站在箱子前约30cm处，双脚与髋同宽' },
+      { text: '<strong>跳起：</strong>屈膝蓄力，双臂后摆后向前上方甩，双脚发力跳上箱子' },
+      { text: '<strong>落地：</strong>双脚同时落在箱子上，膝盖弯曲缓冲——落地要轻，不要锁膝' },
+      { text: '<strong>下来：</strong>一步一步走下来，不要跳下来（保护膝盖）' }
+    ],
+    errors: ['选太高——宁低勿高，安全第一，能稳定落在箱子上最关键', '落地锁膝——膝盖微弯缓冲是最重要的安全点', '眼睛看脚下——眼睛看箱子上面，不要低头'],
+    breath: [{ type: 'exhale', label: '呼气', desc: '起跳时呼气' }, { type: 'inhale', label: '吸气', desc: '落地缓冲时吸气' }]
+  },
+  'bear-crawl-dyn': {
+    title: '前向/侧向熊爬', subtitle: '目标：四肢协调+核心抗旋转',
+    color: 'teal', biliSearch: '熊爬四肢协调训练',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/><rect x="28" y="48" width="34" height="20" rx="5" fill="#0D9488" opacity="0.8"/><rect x="10" y="54" width="14" height="6" rx="3" fill="#A78BFA" opacity="0.6"/><rect x="66" y="54" width="14" height="6" rx="3" fill="#A78BFA" opacity="0.6"/><rect x="27" y="66" width="16" height="42" rx="6" fill="#E5E7EB"/><rect x="47" y="66" width="16" height="42" rx="6" fill="#E5E7EB"/></svg>`,
+      primary: ['核心（抗旋转）', '肩带稳定'],
+      secondary: ['前锯肌', '臀大肌'],
+      stabilizer: ['四肢协调']
+    },
+    steps: [
+      { text: '<strong>起始：</strong>手脚四点支撑，膝盖离地3-5cm，背部与地面平行' },
+      { text: '<strong>前向：</strong>左手+右脚→右手+左脚交替前爬，对侧协调' },
+      { text: '<strong>侧向：</strong>同侧手脚同时侧移（左手+左脚向左→右手+右脚向左）' },
+      { text: '<strong>退阶：</strong>如果撑不住，可以膝盖微触地做慢速爬行' }
+    ],
+    errors: ['躯干晃动——核心锁死，保持背部稳定如桌面', '膝盖落地——离地5cm是门槛', '憋气——爬行中保持呼吸'],
+    breath: [{ type: 'hold', label: '自然呼吸', desc: '全程保持均匀呼吸，核心保持收紧' }]
+  },
+  'emom': {
+    title: 'EMOM功能循环', subtitle: '目标：综合循环 · 心肺+力量',
+    color: 'teal', biliSearch: 'EMOM训练方法功能循环',
+    muscle: {
+      svg: `<svg viewBox="0 0 90 140" width="90" height="140"><ellipse cx="45" cy="16" rx="12" ry="14" fill="#E5E7EB"/><rect x="33" y="32" width="24" height="18" rx="4" fill="#E5E7EB"/><rect x="30" y="48" width="30" height="26" rx="5" fill="#0D9488" opacity="0.8"/><rect x="26" y="72" width="16" height="40" rx="6" fill="#0D9488" opacity="0.75"/><rect x="48" y="72" width="16" height="40" rx="6" fill="#0D9488" opacity="0.75"/><rect x="12" y="56" width="10" height="20" rx="4" fill="#A78BFA" opacity="0.6"/><rect x="68" y="56" width="10" height="20" rx="4" fill="#A78BFA" opacity="0.6"/></svg>`,
+      primary: ['全身'],
+      secondary: ['心肺系统', '力量耐力'],
+      stabilizer: ['核心']
+    },
+    steps: [
+      { text: '<strong>EMOM = Every Minute On the Minute：</strong>每分钟开始时完成一组规定动作，完成后剩余时间用来休息，下一分钟再开始下一轮' },
+      { text: '<strong>训练模板：</strong>高脚杯深蹲8次 → 俯卧撑6次 → 弹力带划船10次 → 鸟狗式每侧6次 → 休息到下一分钟' },
+      { text: '<strong>持续：</strong>共做5-10轮（5-10分钟），如果提前完成越多，休息时间越多' },
+      { text: '<strong>自定义：</strong>可以根据当天感觉增减动作和次数，核心是每轮准时开始' }
+    ],
+    errors: ['动作质量不顾——EMOM不是追求做快，是每轮在保证质量的前提下尽量高效', '选太多或太少动作——建议每轮的工作时间20-40秒为佳', '忘了呼吸——每分钟的动作中保持正常呼吸节奏'],
+    breath: [{ type: 'hold', label: '运动呼吸', desc: '运动时按各动作的呼吸要求，休息时深呼吸恢复' }]
+  }
+};
+
+// ========== GUIDE FUNCTIONS ==========
+function openGuide(key) {
+  const data = guideData[key];
+  if (!data) return;
+  
+  document.getElementById('guide-title').textContent = data.title;
+  document.getElementById('guide-subtitle').textContent = data.subtitle;
+  
+  const colorMap = { orange: '#FF6B35', purple: '#7C3AED', green: '#10B981' };
+  const bgMap = { orange: '#FFF3EE', purple: '#F5F3FF', green: '#ECFDF5' };
+  const accentColor = colorMap[data.color] || '#FF6B35';
+  const bgColor = bgMap[data.color] || '#FFF3EE';
+  
+  const stepNumClass = data.color;
+  
+  const breathHtml = data.breath.map(b => {
+    const cls = b.type === 'exhale' ? 'exhale' : b.type === 'inhale' ? 'inhale' : 'hold';
+    return `<div class="breath-chip ${cls}">${b.type === 'exhale' ? '💨' : b.type === 'inhale' ? '🌬️' : '⏸️'} ${b.label}：${b.desc}</div>`;
+  }).join('');
+  
+  const errorsHtml = data.errors.map(e =>
+    `<div class="error-item"><span class="error-icon">⚠️</span><span>${e}</span></div>`
+  ).join('');
+  
+  const stepsHtml = data.steps.map((s, i) =>
+    `<li class="step-item"><div class="step-num ${stepNumClass}">${i+1}</div><div class="step-text">${s.text}</div></li>`
+  ).join('');
+  
+  const legendHtml = [
+    ...data.muscle.primary.map(m => `<div class="muscle-legend-item"><div class="muscle-dot primary"></div><span>${m}（主要）</span></div>`),
+    ...data.muscle.secondary.map(m => `<div class="muscle-legend-item"><div class="muscle-dot secondary"></div><span>${m}（辅助）</span></div>`),
+    ...data.muscle.stabilizer.map(m => `<div class="muscle-legend-item"><div class="muscle-dot stabilizer"></div><span>${m}（稳定）</span></div>`)
+  ].join('');
+  
+  document.getElementById('guide-body').innerHTML = `
+    <div class="guide-section">
+      <div class="guide-section-title">
+        <div class="sec-icon" style="background:${bgColor};font-size:14px;">🎯</div>
+        目标肌群
+      </div>
+      <div class="muscle-diagram-wrap">
+        <div class="muscle-svg-wrap">${data.muscle.svg}</div>
+        <div class="muscle-legend">${legendHtml}</div>
+      </div>
+    </div>
+    
+    <div class="guide-section">
+      <div class="guide-section-title">
+        <div class="sec-icon" style="background:${bgColor};font-size:14px;">📝</div>
+        动作步骤
+      </div>
+      <ul class="steps-list">${stepsHtml}</ul>
+    </div>
+    
+    <div class="guide-section">
+      <div class="guide-section-title">
+        <div class="sec-icon" style="background:#FFF5F5;font-size:14px;">⚠️</div>
+        常见错误
+      </div>
+      <div class="error-list">${errorsHtml}</div>
+    </div>
+    
+    <div class="guide-section">
+      <div class="guide-section-title">
+        <div class="sec-icon" style="background:${bgColor};font-size:14px;">💨</div>
+        呼吸节奏
+      </div>
+      <div class="breath-row">${breathHtml}</div>
+    </div>
+    
+    <div class="guide-section">
+      <div class="guide-section-title">
+        <div class="sec-icon" style="background:#FFF0F5;font-size:14px;">🎬</div>
+        视频参考
+      </div>
+      <div class="video-link" onclick="openBili('${data.biliSearch}')">
+        <div class="video-icon">📺</div>
+        <div class="video-info">
+          <p>搜索：${data.biliSearch}</p>
+          <span>点击在 B 站查看演示视频</span>
+        </div>
+        <div class="video-arrow">›</div>
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('guide-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeGuide(event) {
+  if (event.target === document.getElementById('guide-overlay')) {
+    closeGuideBtn();
+  }
+}
+
+function closeGuideBtn() {
+  document.getElementById('guide-overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function openBili(keyword) {
+  const url = 'https://search.bilibili.com/all?keyword=' + encodeURIComponent(keyword);
+  window.open(url, '_blank');
+}
+
+// ========== FUNCTIONAL TRAINING FUNCTIONS ==========
+function openFuncGuide(key) {
+  const data = funcGuideData[key];
+  if (!data) return;
+
+  document.getElementById('guide-title').textContent = data.title;
+  document.getElementById('guide-subtitle').textContent = data.subtitle;
+
+  const tealBg = '#F0FDFA';
+  const tealAccent = '#0D9488';
+  const amberBg = '#FFF8ED';
+  const amberAccent = '#D97706';
+
+  const accentColor = data.color === 'amber' ? amberAccent : tealAccent;
+  const bgColor = data.color === 'amber' ? amberBg : tealBg;
+  const stepColor = data.color === 'amber' ? 'amber' : 'teal';
+
+  const breathHtml = data.breath.map(b => {
+    const cls = b.type === 'exhale' ? 'exhale' : b.type === 'inhale' ? 'inhale' : 'hold';
+    return `<div class="breath-chip ${cls}">${b.type === 'exhale' ? '💨' : b.type === 'inhale' ? '🌬️' : '⏸️'} ${b.label}：${b.desc}</div>`;
+  }).join('');
+
+  const errorsHtml = data.errors.map(e =>
+    `<div class="error-item"><span class="error-icon">⚠️</span><span>${e}</span></div>`
+  ).join('');
+
+  const stepsHtml = data.steps.map((s, i) =>
+    `<li class="step-item"><div class="step-num ${stepColor}">${i+1}</div><div class="step-text">${s.text}</div></li>`
+  ).join('');
+
+  const legendHtml = [
+    ...data.muscle.primary.map(m => `<div class="muscle-legend-item"><div class="muscle-dot primary"></div><span>${m}（主要）</span></div>`),
+    ...data.muscle.secondary.map(m => `<div class="muscle-legend-item"><div class="muscle-dot secondary"></div><span>${m}（辅助）</span></div>`),
+    ...data.muscle.stabilizer.map(m => `<div class="muscle-legend-item"><div class="muscle-dot stabilizer"></div><span>${m}（稳定）</span></div>`)
+  ].join('');
+
+  document.getElementById('guide-body').innerHTML = `
+    <div class="guide-section">
+      <div class="guide-section-title">
+        <div class="sec-icon" style="background:${bgColor};font-size:14px;">🎯</div>
+        目标肌群/功能
+      </div>
+      <div class="muscle-diagram-wrap">
+        <div class="muscle-svg-wrap">${data.muscle.svg}</div>
+        <div class="muscle-legend">${legendHtml}</div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-section-title">
+        <div class="sec-icon" style="background:${bgColor};font-size:14px;">📝</div>
+        动作步骤
+      </div>
+      <ul class="steps-list">${stepsHtml}</ul>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-section-title">
+        <div class="sec-icon" style="background:#FFF5F5;font-size:14px;">⚠️</div>
+        常见错误
+      </div>
+      <div class="error-list">${errorsHtml}</div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-section-title">
+        <div class="sec-icon" style="background:${bgColor};font-size:14px;">💨</div>
+        呼吸节奏
+      </div>
+      <div class="breath-row">${breathHtml}</div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-section-title">
+        <div class="sec-icon" style="background:#FFF0F5;font-size:14px;">🎬</div>
+        视频参考
+      </div>
+      <div class="video-link" onclick="openBili('${data.biliSearch}')">
+        <div class="video-icon">📺</div>
+        <div class="video-info">
+          <p>搜索：${data.biliSearch}</p>
+          <span>点击在 B 站查看演示视频</span>
+        </div>
+        <div class="video-arrow">›</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('guide-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function switchPhase(idx) {
+  document.querySelectorAll('.phase-tab').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.phase-content').forEach((p, i) => {
+    p.classList.toggle('active', i === idx);
+  });
+}
+
+function updateFuncPage() {
+  // Ensure phase 0 is active by default when page loads
+  switchPhase(0);
+}
+
+// ========== RECORD PAGE ==========
+let currentRecordDate = new Date().toISOString().slice(0, 10);
+let currentRecordDayIdx = getTodayDayIndex();
+
+function updateRecordPage() {
+  document.getElementById('record-date-display').textContent = formatDate(currentRecordDate);
+  renderRecordExercises();
+  renderHistory();
+}
+
+function changeRecordDate(delta) {
+  const d = new Date(currentRecordDate);
+  d.setDate(d.getDate() + delta);
+  currentRecordDate = d.toISOString().slice(0, 10);
+  updateRecordPage();
+}
+
+function selectRecordDay(idx) {
+  currentRecordDayIdx = idx;
+  [0,1,2].forEach(i => {
+    const btn = document.getElementById('rec-tab-' + i);
+    if (i === idx) { btn.style.background = 'var(--green-bg)'; btn.style.color = 'var(--green)'; }
+    else { btn.style.background = '#fff'; btn.style.color = 'var(--text-secondary)'; }
+  });
+  renderRecordExercises();
+}
+
+function renderRecordExercises() {
+  const plan = dayPlans[currentRecordDayIdx];
+  const saved = (appData.trainingLogs[currentRecordDate] || {}).exercises || {};
+  const container = document.getElementById('record-exercises');
+  container.innerHTML = plan.exercises.map((ex, i) => {
+    const sets = saved[ex] || [{ reps: '', weight: '' }, { reps: '', weight: '' }, { reps: '', weight: '' }];
+    return `
+      <div class="log-exercise">
+        <div class="log-ex-header">
+          <div class="log-ex-name">${ex}</div>
+          <button class="add-set-btn" onclick="addSet('${ex.replace(/'/g,"\\'")}')">+ 添加组数</button>
+        </div>
+        <table class="sets-table" id="table-${i}">
+          <tr><th>组数</th><th>重量 (kg)</th><th>次数</th></tr>
+          ${sets.map((s, si) => `
+            <tr>
+              <td style="font-size:12px;color:var(--text-secondary)">第${si+1}组</td>
+              <td><input type="number" placeholder="kg" value="${s.weight || ''}" data-ex="${ex}" data-set="${si}" data-field="weight" oninput="updateLog(this)" min="0" step="0.5"></td>
+              <td><input type="number" placeholder="次" value="${s.reps || ''}" data-ex="${ex}" data-set="${si}" data-field="reps" oninput="updateLog(this)" min="0"></td>
+            </tr>
+          `).join('')}
+        </table>
+      </div>
+    `;
+  }).join('');
+}
+
+function addSet(ex) {
+  if (!appData.trainingLogs[currentRecordDate]) appData.trainingLogs[currentRecordDate] = { dayType: currentRecordDayIdx, exercises: {} };
+  if (!appData.trainingLogs[currentRecordDate].exercises[ex]) appData.trainingLogs[currentRecordDate].exercises[ex] = [];
+  appData.trainingLogs[currentRecordDate].exercises[ex].push({ reps: '', weight: '' });
+  saveData();
+  renderRecordExercises();
+}
+
+function updateLog(input) {
+  const ex = input.dataset.ex;
+  const si = parseInt(input.dataset.set);
+  const field = input.dataset.field;
+  if (!appData.trainingLogs[currentRecordDate]) appData.trainingLogs[currentRecordDate] = { dayType: currentRecordDayIdx, exercises: {} };
+  if (!appData.trainingLogs[currentRecordDate].exercises[ex]) appData.trainingLogs[currentRecordDate].exercises[ex] = [];
+  while (appData.trainingLogs[currentRecordDate].exercises[ex].length <= si) appData.trainingLogs[currentRecordDate].exercises[ex].push({});
+  appData.trainingLogs[currentRecordDate].exercises[ex][si][field] = input.value;
+  saveData();
+}
+
+function saveRecord() {
+  if (!appData.trainingLogs[currentRecordDate]) appData.trainingLogs[currentRecordDate] = { dayType: currentRecordDayIdx, exercises: {} };
+  appData.trainingLogs[currentRecordDate].dayType = currentRecordDayIdx;
+  appData.weekCheckins[currentRecordDate] = true;
+  saveData();
+  showToast('记录已保存！很棒 ✨');
+  renderHistory();
+}
+
+function renderHistory() {
+  const container = document.getElementById('history-list');
+  const logs = Object.entries(appData.trainingLogs).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10);
+  if (logs.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:13px;">完成第一次训练后，记录会显示在这里 💪</div>';
+    return;
+  }
+  container.innerHTML = logs.map(([date, log]) => {
+    const plan = dayPlans[log.dayType || 0];
+    const exCount = Object.keys(log.exercises || {}).length;
+    return `
+      <div class="history-item">
+        <div>
+          <div class="history-summary">${plan.emoji} ${plan.name}</div>
+          <div class="history-date">${formatDate(date)}</div>
+        </div>
+        <span class="history-badge">${exCount} 个动作</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// ========== PROFILE PAGE ==========
+function logBodyData() {
+  const weight = parseFloat(document.getElementById('input-weight').value);
+  const bodyfat = parseFloat(document.getElementById('input-bodyfat').value);
+  const waist = parseFloat(document.getElementById('input-waist').value);
+  const hip = parseFloat(document.getElementById('input-hip').value);
+  if (!weight) { showToast('请输入体重数据'); return; }
+  const today = getToday();
+  const existingIdx = appData.bodyLogs.findIndex(l => l.date === today);
+  const entry = { date: today, weight, bodyfat: bodyfat || null, waist: waist || null, hip: hip || null };
+  if (existingIdx >= 0) appData.bodyLogs[existingIdx] = entry;
+  else appData.bodyLogs.push(entry);
+  appData.bodyLogs.sort((a, b) => a.date.localeCompare(b.date));
+  saveData();
+  showToast('数据已记录 📊');
+  document.getElementById('input-weight').value = '';
+  document.getElementById('input-bodyfat').value = '';
+  document.getElementById('input-waist').value = '';
+  document.getElementById('input-hip').value = '';
+  updateProfile();
+}
+
+function updateProfile() {
+  const totalWorkouts = Object.keys(appData.trainingLogs).length;
+  document.getElementById('total-workouts').textContent = totalWorkouts;
+  document.getElementById('training-days-count').textContent = totalWorkouts;
+  
+  if (appData.bodyLogs.length > 0) {
+    const latest = appData.bodyLogs[appData.bodyLogs.length - 1];
+    document.getElementById('current-weight').textContent = latest.weight.toFixed(1);
+  }
+  
+  drawWeightChart();
+  renderAchievements(totalWorkouts);
+}
+
+function drawWeightChart() {
+  const canvas = document.getElementById('weight-chart');
+  const empty = document.getElementById('weight-empty');
+  const logs = appData.bodyLogs.filter(l => l.weight);
+  if (logs.length < 2) { canvas.style.display = 'none'; empty.style.display = 'block'; return; }
+  canvas.style.display = 'block'; empty.style.display = 'none';
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio || 300;
+  canvas.height = 120 * window.devicePixelRatio;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const W = canvas.offsetWidth || 300, H = 120;
+  const weights = logs.map(l => l.weight);
+  const minW = Math.min(...weights) - 1, maxW = Math.max(...weights) + 1;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#EC4899';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  logs.forEach((l, i) => {
+    const x = i / (logs.length - 1) * (W - 30) + 15;
+    const y = H - 15 - ((l.weight - minW) / (maxW - minW)) * (H - 30);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  logs.forEach((l, i) => {
+    const x = i / (logs.length - 1) * (W - 30) + 15;
+    const y = H - 15 - ((l.weight - minW) / (maxW - minW)) * (H - 30);
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#EC4899'; ctx.fill();
+  });
+  ctx.fillStyle = '#6B7280'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  [0, Math.floor(logs.length / 2), logs.length - 1].forEach(i => {
+    if (i < logs.length) {
+      const x = i / (logs.length - 1) * (W - 30) + 15;
+      ctx.fillText(logs[i].date.slice(5), x, H);
+    }
+  });
+}
+
+function renderAchievements(totalWorkouts) {
+  const achievements = [
+    { icon: '🔥', name: '第一次训练', val: '初心者', earned: totalWorkouts >= 1 },
+    { icon: '💪', name: '坚持5次', val: '5次打卡', earned: totalWorkouts >= 5 },
+    { icon: '⭐', name: '坚持10次', val: '10次打卡', earned: totalWorkouts >= 10 },
+    { icon: '🏆', name: '月度达人', val: '30次打卡', earned: totalWorkouts >= 30 },
+    { icon: '🍑', name: '翘臀进行时', val: '臀腿专注', earned: Object.values(appData.trainingLogs).filter(l => l.dayType === 0).length >= 5 },
+    { icon: '✨', name: '马甲线战士', val: '核心专注', earned: Object.values(appData.trainingLogs).filter(l => l.dayType === 2).length >= 5 },
+  ];
+  document.getElementById('achievements-grid').innerHTML = achievements.map(a => `
+    <div class="achievement ${a.earned ? 'earned' : ''}">
+      <div class="ach-icon">${a.earned ? a.icon : '🔒'}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-val" style="color:${a.earned ? 'var(--orange)' : 'var(--gray-400)'}">${a.earned ? a.val : '未解锁'}</div>
+    </div>
+  `).join('');
+}
+
+// ========== UTILS ==========
+function formatDate(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${weekNames[d.getDay()]}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ========== INIT ==========
+loadData();
+updateHome();
+updateRecordPage();
+
+// ========== PWA: Service Worker ==========
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(reg => console.log('[PWA] SW 注册成功:', reg.scope))
+    .catch(err => console.log('[PWA] SW 注册失败:', err));
+}
+
+// ========== PWA: 安装提示 ==========
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // 3秒后显示安装提示条
+  setTimeout(() => {
+    const bar = document.getElementById('install-bar');
+    if (bar) bar.style.display = 'flex';
+  }, 3000);
+});
+
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(result => {
+    console.log('[PWA] 用户选择:', result.outcome);
+    deferredPrompt = null;
+    document.getElementById('install-bar').style.display = 'none';
+  });
+}
+
+function dismissInstall() {
+  deferredPrompt = null;
+  document.getElementById('install-bar').style.display = 'none';
+}
+</script>
+
+<!-- 安装提示条 -->
+<div id="install-bar">
+  <span>📲 添加到主屏幕，随时随地训练</span>
+  <button class="install-btn" onclick="installApp()">立即添加</button>
+  <span class="install-close" onclick="dismissInstall()">✕</span>
+</div>
+
+</body>
+</html>
